@@ -16,12 +16,14 @@
 
 ## ✨ Features
 
-- 🖤 **Authentic Limonify UI Craft**: Precision double-frame cards, segmented OTP inputs, quiet status dot badges, and monochrome aesthetics matching `@limonify/ui` web and native components.
-- 📧 **Bulletproof Email Client Compatibility**: Compiled down to table-based inline-styled HTML tested on Gmail, Apple Mail, Outlook (Word engine), and mobile email clients.
-- 🎨 **Mathematical OKLCH CSS Color Parser**: Automatically translates modern CSS custom properties (`oklch(14.5% 0 0)`) from your theme stylesheet into cross-client static `#HEX` colors.
+- 🖤 **Made of `@limonify/ui`**: the cards, buttons, badges, alerts and type of the web and native libraries, at the same sizes and radii.
+- 🎨 **Your palette, not ours**: point it at your stylesheet and it reads every token of the design system — surfaces, borders, text tiers, primary, secondary and the four status families. OKLCH, `var()` references and translucent colours all end up as plain hex.
+- 🌗 **Light and dark in one email**: `--mode auto` ships both palettes, and Apple Mail, iOS Mail and other clients that follow the reader's colour scheme switch by themselves. The rest show the light one.
+- 📱 **Made for phones**: full-width buttons you can hit, 15px body copy, and nothing that scrolls sideways at 320px.
+- 📋 **Codes you can copy**: a one-time code is one piece of text, so it selects, copies and autofills cleanly. Slots per digit are an option.
 - ⚡ **Zero-Runtime Overhead in Production**: Pre-compiled localized templates (`/en/otp.html`, `/tr/otp.html`) allow Go, Python, and Node.js backends to render in `<1 ms` without runtime template compilation.
 - 🌐 **Built-in Multi-Language (i18n)**: Out-of-the-box translations for **5 languages** (English, Turkish, German, Spanish, French) + 1-step custom language additions via `./locales/*.json`.
-- 🖥️ **Live Interactive Preview Studio**: Built-in visual dashboard (`bun run preview`) with Dark/Light toggle, language switcher, mobile/desktop viewports, and 1-click HTML copy.
+- 🖥️ **Live Interactive Preview Studio**: Built-in visual dashboard (`bun run preview`) with a light, dark and auto toggle, language switcher, mobile/desktop viewports, and 1-click HTML copy.
 - 🧩 **Drag & Drop Editor**: Compose your own templates from the same blocks the built-ins are made of, save them as JSON, and render them with the CLI — see [Custom templates](#-custom-templates-json-documents).
 
 ---
@@ -53,7 +55,7 @@ bunx @limonify/email-templates preview
 
 | Category                       | Template Name              | Template ID             | Description                                                     |
 | :----------------------------- | :------------------------- | :---------------------- | :-------------------------------------------------------------- |
-| **Authentication & Security**  | OTP / 2FA Verification     | `otp`                   | Segmented 6-digit PIN input with expiration notice              |
+| **Authentication & Security**  | OTP / 2FA Verification     | `otp`                   | One-time code in one copyable piece, with its expiry            |
 |                                | Password Reset             | `password-reset`        | Secure password reset request with action button                |
 |                                | Magic Link Sign In         | `magic-link`            | One-click passwordless authentication link                      |
 |                                | Email Change Confirmation  | `email-change`          | Verification link to confirm new primary email address          |
@@ -79,6 +81,59 @@ bunx @limonify/email-templates preview
 |                                | Feedback / NPS Survey      | `feedback-request`      | Customer satisfaction feedback with 1-click survey              |
 | **E-Commerce & Orders**        | Order Shipped / Tracking   | `order-shipped`         | Delivery confirmation with tracking number and carrier          |
 |                                | Abandoned Cart Reminder    | `cart-abandonment`      | Reserved items reminder with complete checkout button           |
+
+---
+
+## 🎨 Theming
+
+```bash
+bunx @limonify/email-templates --all --mode auto --theme-css ./src/styles.css
+```
+
+```ts
+import { parseCssFile } from "@limonify/email-templates";
+
+// Follows the `@import`s of the file, `@limonify/ui/styles.css` among them.
+const theme = parseCssFile("./src/styles.css", "auto");
+```
+
+The stylesheet's `:root` and `.dark` blocks are read under the names
+`@limonify/ui` gives its tokens:
+
+| Part of the email          | Token                                                        |
+| -------------------------- | ------------------------------------------------------------ |
+| Page, frame, card          | `--canvas`, `--background-soft`, `--background`              |
+| Boxes and their rules      | `--background-subtle`, `--border`, `--border-muted`          |
+| Headings, body copy, notes | `--foreground-intense`, `--foreground`, `--foreground-muted` |
+| Buttons                    | `--primary`, `--primary-foreground`                          |
+| Badges, alerts, meters     | `--{secondary,success,warning,error,info}-*`                 |
+| Corners                    | `--radius`, stepped as in the UI                             |
+
+A theme can also be written by hand. Only the base colours are required; the
+tiers between them are mixed from those.
+
+Your own emails can be put together from the same parts: `EmailLayout`,
+`EmailIntro`, `EmailHeading`, `EmailText`, `EmailButton`, `EmailBadge`,
+`DetailList`, `InfoCard`, `OTPField`, `CodeBox`, `StepsList`, `EntryList`,
+`StatGrid` and `EmailMeter`. Colour anything else with `paint(theme, { bg, fg,
+bd }, style)`, which is what makes it switch with the reader's colour scheme.
+
+---
+
+## ⬆️ From 1.x to 2.0
+
+- **Everything looks different.** Look at your emails before you ship them.
+- The neutral badge over the heading is gone, as it said the heading twice.
+  `badgeText` still shows one. Status badges (paid, failed, shipped…) stay.
+- `OTPField` shows the code in one piece; `codeVariant: "slots"` on the `otp`
+  template (`variant` on the component) brings the boxes back.
+- `securityNoticeTitle` is gone from `password-reset` and `magic-link`: the
+  notice is a line under the button.
+- The footer is in the email's language. `unsubscribeUrl` and `socialLinks`,
+  which were accepted but never shown, now are.
+- Values you pass are put into the locale's texts too. What you leave out stays
+  a placeholder for your backend.
+- The CLI generates `auto` rather than `dark` unless told otherwise.
 
 ---
 
@@ -154,14 +209,13 @@ func main() {
 ```ts
 import {
   renderTemplateToHtml,
-  defaultLimonifyDarkTheme,
-  registerCustomLocale,
+  defaultLimonifyAutoTheme,
 } from "@limonify/email-templates";
 
 // Render localized template to static HTML
 const html = await renderTemplateToHtml(
   "daily-newsletter",
-  defaultLimonifyDarkTheme,
+  defaultLimonifyAutoTheme,
   "handlebars", // or 'go' | 'raw'
   {
     appName: "Limonify Daily",
@@ -197,7 +251,6 @@ Example `locales/it.json`:
 ```json
 {
   "otp": {
-    "badgeText": "Sicurezza",
     "heading": "Codice di verifica",
     "description": "Usa questo codice monouso per completare l'accesso:"
   }

@@ -8,26 +8,24 @@ export interface EmailLocaleDictionary {
   layout: {
     supportText: string;
     contactSupport: string;
-    allRightsReserved: string;
     unsubscribe: string;
   };
   otp: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     expirationText: string;
     securityNotice: string;
   };
   passwordReset: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     buttonText: string;
-    securityNoticeTitle: string;
     securityNoticeText: string;
   };
   welcome: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     buttonText: string;
@@ -40,7 +38,7 @@ export interface EmailLocaleDictionary {
     step3Desc: string;
   };
   notification: {
-    badgeText: string;
+    badgeText?: string;
     greeting: string;
     actionText: string;
     sessionTitle: string;
@@ -63,15 +61,14 @@ export interface EmailLocaleDictionary {
     buttonText: string;
   };
   magicLink: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     buttonText: string;
-    securityNoticeTitle: string;
     securityNoticeText: string;
   };
   teamInvite: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     roleLabel: string;
@@ -80,7 +77,7 @@ export interface EmailLocaleDictionary {
     declineText: string;
   };
   subscriptionCanceled: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     expiryLabel: string;
@@ -89,7 +86,7 @@ export interface EmailLocaleDictionary {
     feedbackText: string;
   };
   apiKeyCreated: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     keyNameLabel: string;
@@ -99,7 +96,7 @@ export interface EmailLocaleDictionary {
     securityNotice: string;
   };
   usageLimitWarning: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     usageLabel: string;
@@ -108,14 +105,14 @@ export interface EmailLocaleDictionary {
     upgradeButtonText: string;
   };
   feedbackRequest: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     buttonText: string;
     footerText: string;
   };
   productUpdate: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     buttonText: string;
@@ -130,15 +127,16 @@ export interface EmailLocaleDictionary {
     noticeText: string;
   };
   trialEnding: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     daysLeftLabel: string;
+    daysLeftValue: string;
     expiryDateLabel: string;
     buttonText: string;
   };
   accountDeletion: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     scheduledDateLabel: string;
@@ -146,14 +144,14 @@ export interface EmailLocaleDictionary {
     warningText: string;
   };
   twoFactorDisabled: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     actionText: string;
     securityWarning: string;
   };
   weeklyDigest: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     buttonText: string;
@@ -173,6 +171,7 @@ export interface EmailLocaleDictionary {
     description: string;
     branchLabel: string;
     commitLabel: string;
+    commitMessageLabel: string;
     durationLabel: string;
     buttonText: string;
   };
@@ -186,20 +185,20 @@ export interface EmailLocaleDictionary {
     buttonText: string;
   };
   commentMention: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     buttonText: string;
   };
   emailChange: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     buttonText: string;
     securityNotice: string;
   };
   cartAbandonment: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     totalLabel: string;
@@ -223,7 +222,7 @@ export interface EmailLocaleDictionary {
     footerNote: string;
   };
   announcement: {
-    badgeText: string;
+    badgeText?: string;
     heading: string;
     description: string;
     buttonText: string;

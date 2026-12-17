@@ -1,19 +1,14 @@
 import * as React from "react";
 import { render } from "@react-email/render";
 import { EmailLayout } from "../components/email-layout.js";
-import {
-  defaultLimonifyDarkTheme,
-  defaultLimonifyLightTheme,
-} from "../theme/defaults.js";
+import { defaultThemeFor } from "../theme/defaults.js";
 import { adaptVariables } from "../generator/adapters.js";
 import type { EmailTheme, TemplateEngine } from "../theme/types.js";
 import { renderBlock } from "./blocks.js";
 import type { EmailDocument } from "./types.js";
 
 export function resolveDocumentTheme(doc: EmailDocument): EmailTheme {
-  const base =
-    doc.mode === "light" ? defaultLimonifyLightTheme : defaultLimonifyDarkTheme;
-  return { ...base, ...doc.theme };
+  return { ...defaultThemeFor(doc.mode), ...doc.theme };
 }
 
 export interface DocumentEmailProps {

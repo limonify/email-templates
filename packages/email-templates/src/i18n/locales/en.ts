@@ -4,11 +4,9 @@ export const enLocale: EmailLocaleDictionary = {
   layout: {
     supportText: "Need help or have questions?",
     contactSupport: "Contact support",
-    allRightsReserved: "All rights reserved.",
     unsubscribe: "Unsubscribe",
   },
   otp: {
-    badgeText: "Verification code",
     heading: "Sign in verification",
     description:
       "Use the verification code below to complete your sign in request:",
@@ -17,17 +15,14 @@ export const enLocale: EmailLocaleDictionary = {
       "If you did not request this verification code, you can safely ignore this email.",
   },
   passwordReset: {
-    badgeText: "Security",
     heading: "Reset your password",
     description:
       "We received a request to reset the password for your account. Click the button below to proceed:",
     buttonText: "Reset password",
-    securityNoticeTitle: "Security note",
     securityNoticeText:
       "This link will expire in {{ .ExpiresIn }}. If you did not request a password reset, no action is required.",
   },
   welcome: {
-    badgeText: "Welcome",
     heading: "Welcome to {{ .AppName }}",
     description: "Hi {{ .UserName }}, your account is set up and ready to use.",
     buttonText: "Go to dashboard",
@@ -40,14 +35,13 @@ export const enLocale: EmailLocaleDictionary = {
     step3Desc: "Explore the component library and ship your next project.",
   },
   notification: {
-    badgeText: "Security notice",
     greeting: "Hi {{ .UserName }},",
     actionText: "Review activity",
     sessionTitle: "Session details",
     deviceLabel: "Device",
     locationLabel: "Location",
     ipLabel: "IP address",
-    timeLabel: "Timestamp",
+    timeLabel: "Time",
   },
   paymentCompleted: {
     badgeText: "Paid",
@@ -64,17 +58,14 @@ export const enLocale: EmailLocaleDictionary = {
     buttonText: "Download invoice (PDF)",
   },
   magicLink: {
-    badgeText: "Sign in",
     heading: "Sign in to {{ .AppName }}",
     description:
       "Click the button below to securely sign in to your {{ .AppName }} account:",
     buttonText: "Sign in to account",
-    securityNoticeTitle: "Security note",
     securityNoticeText:
       "This single-use link will expire in {{ .ExpiresIn }}. If you did not request this email, you can safely ignore it.",
   },
   teamInvite: {
-    badgeText: "Team invite",
     heading: "Join workspace",
     description:
       "{{ .InviterName }} has invited you to join the {{ .WorkspaceName }} workspace on {{ .AppName }}.",
@@ -85,7 +76,6 @@ export const enLocale: EmailLocaleDictionary = {
       "If you were not expecting this invitation, you can safely ignore this email.",
   },
   subscriptionCanceled: {
-    badgeText: "Subscription",
     heading: "Subscription canceled",
     description:
       "Your subscription for {{ .PlanName }} has been canceled. Your access will remain active until the end of your current billing period.",
@@ -96,7 +86,6 @@ export const enLocale: EmailLocaleDictionary = {
       "We would love to know how we can improve. If you have a moment, please share your thoughts with us.",
   },
   apiKeyCreated: {
-    badgeText: "Security",
     heading: "New API token created",
     description:
       "A new API token was created for your account. If you did not create this token, revoke it immediately.",
@@ -108,7 +97,6 @@ export const enLocale: EmailLocaleDictionary = {
       "Never share your API keys or commit them to public repositories.",
   },
   usageLimitWarning: {
-    badgeText: "Usage alert",
     heading: "Quota limit alert",
     description:
       "You have reached {{ .UsagePercent }} of your monthly {{ .MetricName }} quota on {{ .AppName }}.",
@@ -118,7 +106,6 @@ export const enLocale: EmailLocaleDictionary = {
     upgradeButtonText: "Upgrade plan",
   },
   feedbackRequest: {
-    badgeText: "Feedback",
     heading: "How has your experience been?",
     description:
       "Hi {{ .UserName }}, we would love to hear your feedback on your experience with {{ .AppName }} so far.",
@@ -127,7 +114,6 @@ export const enLocale: EmailLocaleDictionary = {
       "Your feedback directly shapes our product roadmap. Thank you for your time.",
   },
   productUpdate: {
-    badgeText: "Changelog",
     heading: "What's new in {{ .AppName }} {{ .Version }}",
     description:
       "Here are the latest features, improvements, and updates shipped in this release:",
@@ -145,16 +131,15 @@ export const enLocale: EmailLocaleDictionary = {
       "If your payment details are not updated, your subscription may be suspended.",
   },
   trialEnding: {
-    badgeText: "Trial ending",
     heading: "Your trial ends soon",
     description:
       "Your free trial for {{ .AppName }} {{ .PlanName }} will expire in {{ .DaysLeft }} days. Upgrade now to keep full access to your workspace.",
     daysLeftLabel: "Time remaining",
+    daysLeftValue: "{{ .DaysLeft }} days",
     expiryDateLabel: "Trial ends on",
     buttonText: "Upgrade to Pro",
   },
   accountDeletion: {
-    badgeText: "Account alert",
     heading: "Account deletion scheduled",
     description:
       "Your request to delete your {{ .AppName }} account has been received. Your data is scheduled for permanent deletion on {{ .ScheduledDate }}.",
@@ -164,7 +149,6 @@ export const enLocale: EmailLocaleDictionary = {
       "After this date, all workspaces, API keys, and associated data will be permanently wiped and cannot be recovered.",
   },
   twoFactorDisabled: {
-    badgeText: "Critical security",
     heading: "Two-factor authentication disabled",
     description:
       "Two-Factor Authentication (2FA) was recently disabled on your {{ .AppName }} account. If this was not authorized by you, secure your account immediately.",
@@ -173,7 +157,6 @@ export const enLocale: EmailLocaleDictionary = {
       "Disabling two-factor authentication significantly reduces your account security.",
   },
   weeklyDigest: {
-    badgeText: "Weekly digest",
     heading: "Your weekly performance overview",
     description:
       "Here is a summary of your workspace activity and metrics for the past 7 days:",
@@ -196,6 +179,7 @@ export const enLocale: EmailLocaleDictionary = {
       "Your latest commit has been successfully built and deployed to production.",
     branchLabel: "Branch",
     commitLabel: "Commit",
+    commitMessageLabel: "Message",
     durationLabel: "Build time",
     buttonText: "View deployment",
   },
@@ -210,14 +194,12 @@ export const enLocale: EmailLocaleDictionary = {
     buttonText: "Inspect build logs",
   },
   commentMention: {
-    badgeText: "Mention",
     heading: "{{ .AuthorName }} mentioned you",
     description:
       "{{ .AuthorName }} tagged you in a discussion on {{ .TargetName }}:",
     buttonText: "Reply in thread",
   },
   emailChange: {
-    badgeText: "Email update",
     heading: "Confirm your new email address",
     description:
       "We received a request to update the primary email on your {{ .AppName }} account to {{ .NewEmail }}.",
@@ -226,7 +208,6 @@ export const enLocale: EmailLocaleDictionary = {
       "If you did not make this request, ignore this email and your address will remain unchanged.",
   },
   cartAbandonment: {
-    badgeText: "Saved cart",
     heading: "You left something behind",
     description:
       "The items in your cart are reserved for a limited time. Complete your order before they sell out.",
@@ -254,7 +235,6 @@ export const enLocale: EmailLocaleDictionary = {
       "You are receiving this daily briefing because you subscribed to Limonify Daily.",
   },
   announcement: {
-    badgeText: "Announcement",
     heading: "Important Update: {{ .Subject }}",
     description:
       "Hi {{ .UserName }}, we have an important announcement regarding {{ .AppName }}:",

@@ -303,6 +303,36 @@ export const TEMPLATES_REGISTRY: Record<TemplateId, TemplateMetadata> = {
   },
 };
 
+/**
+ * Puts the values that are already known into a locale's texts, so that an
+ * email sent straight from a server does not greet `{{ .UserName }}`. What is
+ * not given stays a placeholder, for the backend to fill in.
+ */
+function fillPlaceholders<T>(texts: T, values: Record<string, unknown>): T {
+  const known = new Map(
+    Object.entries(values)
+      .filter(([, value]) => ["string", "number"].includes(typeof value))
+      .map(([key, value]) => [key.toLowerCase(), String(value)]),
+  );
+  const fill = (node: unknown): unknown => {
+    if (typeof node === "string") {
+      return node.replace(
+        /\{\{\s*\.(\w+)\s*\}\}/g,
+        (placeholder, name: string) =>
+          known.get(name.toLowerCase()) ?? placeholder,
+      );
+    }
+    if (Array.isArray(node)) return node.map(fill);
+    if (node && typeof node === "object") {
+      return Object.fromEntries(
+        Object.entries(node).map(([key, value]) => [key, fill(value)]),
+      );
+    }
+    return node;
+  };
+  return fill(texts) as T;
+}
+
 export async function renderTemplateToHtml(
   templateId: TemplateId,
   theme: EmailTheme,
@@ -316,13 +346,11 @@ export async function renderTemplateToHtml(
     throw new Error(`Unknown template ID: ${templateId}`);
   }
 
-  const localeProps = getTemplatePropsForLocale(templateId, locale);
-
+  const given = { ...branding, ...customTemplateProps };
   const mergedProps = {
     theme,
-    ...localeProps,
-    ...branding,
-    ...customTemplateProps,
+    ...fillPlaceholders(getTemplatePropsForLocale(templateId, locale), given),
+    ...given,
   };
 
   const rawHtml = await render(meta.component(mergedProps), { pretty: true });

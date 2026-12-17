@@ -1,6 +1,14 @@
 import * as React from "react";
-import { Text } from "@react-email/components";
 import type { EmailTheme } from "../theme/types.js";
+import { DetailList } from "./detail-list.js";
+
+export interface DeviceSessionLabels {
+  title?: string;
+  device?: string;
+  location?: string;
+  ipAddress?: string;
+  timestamp?: string;
+}
 
 export interface DeviceSessionProps {
   device?: string;
@@ -8,140 +16,31 @@ export interface DeviceSessionProps {
   location?: string;
   ipAddress?: string;
   timestamp?: string;
+  labels?: DeviceSessionLabels;
   theme: EmailTheme;
 }
 
+/** Where and on what a sign-in happened. A detail left empty is left out. */
 export const DeviceSessionCard: React.FC<DeviceSessionProps> = ({
   device = "macOS (Safari)",
-  browser = "Safari 18.2",
+  browser,
   location = "San Francisco, CA, United States",
   ipAddress = "192.0.2.1",
   timestamp = "Just now",
+  labels = {},
   theme,
-}) => {
-  const isDark =
-    theme.background === "#0a0a0a" || theme.background.startsWith("#0");
-  const cardBg = isDark ? "#111111" : "#f9f9fb";
-  const cardBorder = isDark ? "#222222" : "#ebebeb";
-
-  return (
-    <div
-      style={{
-        backgroundColor: cardBg,
-        borderRadius: "8px",
-        border: `1px solid ${cardBorder}`,
-        padding: "14px 16px",
-        margin: "18px 0",
-      }}
-    >
-      <Text
-        style={{
-          fontSize: "11px",
-          fontWeight: "600",
-          color: theme.mutedForeground,
-          textTransform: "uppercase",
-          letterSpacing: "0.04em",
-          margin: "0 0 10px",
-          fontFamily: theme.fontFamily,
-        }}
-      >
-        Session details
-      </Text>
-      <table
-        style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          fontFamily: theme.fontFamily,
-        }}
-      >
-        <tbody>
-          <tr>
-            <td
-              style={{
-                padding: "3px 0",
-                fontSize: "12px",
-                color: theme.mutedForeground,
-              }}
-            >
-              Device
-            </td>
-            <td
-              style={{
-                padding: "3px 0",
-                fontSize: "12px",
-                color: theme.foreground,
-                textAlign: "right",
-              }}
-            >
-              {device}
-            </td>
-          </tr>
-          <tr>
-            <td
-              style={{
-                padding: "3px 0",
-                fontSize: "12px",
-                color: theme.mutedForeground,
-              }}
-            >
-              Location
-            </td>
-            <td
-              style={{
-                padding: "3px 0",
-                fontSize: "12px",
-                color: theme.foreground,
-                textAlign: "right",
-              }}
-            >
-              {location}
-            </td>
-          </tr>
-          <tr>
-            <td
-              style={{
-                padding: "3px 0",
-                fontSize: "12px",
-                color: theme.mutedForeground,
-              }}
-            >
-              IP address
-            </td>
-            <td
-              style={{
-                padding: "3px 0",
-                fontSize: "12px",
-                color: theme.foreground,
-                textAlign: "right",
-                fontFamily: "ui-monospace, monospace",
-              }}
-            >
-              {ipAddress}
-            </td>
-          </tr>
-          <tr>
-            <td
-              style={{
-                padding: "3px 0",
-                fontSize: "12px",
-                color: theme.mutedForeground,
-              }}
-            >
-              Timestamp
-            </td>
-            <td
-              style={{
-                padding: "3px 0",
-                fontSize: "12px",
-                color: theme.foreground,
-                textAlign: "right",
-              }}
-            >
-              {timestamp}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  );
-};
+}) => (
+  <DetailList
+    title={labels.title ?? "Session details"}
+    rows={[
+      {
+        label: labels.device ?? "Device",
+        value: [device, browser].filter(Boolean).join(", "),
+      },
+      { label: labels.location ?? "Location", value: location },
+      { label: labels.ipAddress ?? "IP address", value: ipAddress, mono: true },
+      { label: labels.timestamp ?? "Time", value: timestamp },
+    ].filter((row) => row.value)}
+    theme={theme}
+  />
+);

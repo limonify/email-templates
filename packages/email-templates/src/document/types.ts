@@ -1,5 +1,9 @@
 import type * as React from "react";
-import type { BrandingConfig, EmailTheme } from "../theme/types.js";
+import type {
+  BrandingConfig,
+  EmailColorMode,
+  EmailTheme,
+} from "../theme/types.js";
 
 /**
  * An email authored in the studio editor.
@@ -18,7 +22,7 @@ export interface EmailDocument {
     subject?: string;
     previewText?: string;
   };
-  mode: "light" | "dark";
+  mode: EmailColorMode;
   /** Overrides layered on top of the mode's default palette. */
   theme: Partial<EmailTheme>;
   branding: BrandingConfig;

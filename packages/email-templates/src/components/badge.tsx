@@ -1,16 +1,38 @@
 import * as React from "react";
-import type { EmailTheme } from "../theme/types.js";
+import { paint, type Paint } from "../theme/tokens.js";
+import type { ColorTone, EmailTheme } from "../theme/types.js";
+
+export type BadgeVariant = "neutral" | "primary" | "outline" | ColorTone;
 
 export interface EmailBadgeProps {
   children: React.ReactNode;
-  variant?: "neutral" | "success" | "warning" | "error" | "outline";
+  variant?: BadgeVariant;
   size?: "sm" | "md";
   fontSize?: string;
   padding?: string;
   dot?: boolean;
+  margin?: string;
   theme: EmailTheme;
 }
 
+function badgePaint(variant: BadgeVariant): Paint {
+  switch (variant) {
+    case "neutral":
+      return { bg: "muted", fg: "intense", bd: "muted" };
+    case "primary":
+      return { bg: "primary", fg: "primary-fg", bd: "primary" };
+    case "outline":
+      return { bg: "card", fg: "intense", bd: "border" };
+    default:
+      return {
+        bg: `${variant}-fill`,
+        fg: `${variant}-fill-fg`,
+        bd: `${variant}-fill`,
+      };
+  }
+}
+
+/** A status pill. Made of a `span`, so it can also sit inside a line of text. */
 export const EmailBadge: React.FC<EmailBadgeProps> = ({
   children,
   variant = "neutral",
@@ -18,99 +40,30 @@ export const EmailBadge: React.FC<EmailBadgeProps> = ({
   fontSize,
   padding,
   dot = false,
+  margin = "0 0 16px",
   theme,
 }) => {
-  const isDark =
-    theme.background === "#0a0a0a" || theme.background.startsWith("#0");
-
-  const getStyle = () => {
-    switch (variant) {
-      case "success":
-        return {
-          bg: isDark ? "rgba(34, 197, 94, 0.08)" : "rgba(34, 197, 94, 0.08)",
-          text: "#22c55e",
-          border: isDark ? "rgba(34, 197, 94, 0.2)" : "rgba(34, 197, 94, 0.3)",
-          dot: "#22c55e",
-        };
-      case "warning":
-        return {
-          bg: isDark ? "rgba(234, 179, 8, 0.08)" : "rgba(234, 179, 8, 0.08)",
-          text: isDark ? "#facc15" : "#ca8a04",
-          border: isDark ? "rgba(234, 179, 8, 0.2)" : "rgba(234, 179, 8, 0.3)",
-          dot: isDark ? "#facc15" : "#ca8a04",
-        };
-      case "error":
-        return {
-          bg: isDark ? "rgba(239, 68, 68, 0.08)" : "rgba(239, 68, 68, 0.08)",
-          text: "#ef4444",
-          border: isDark ? "rgba(239, 68, 68, 0.2)" : "rgba(239, 68, 68, 0.3)",
-          dot: "#ef4444",
-        };
-      case "outline":
-        return {
-          bg: "transparent",
-          text: theme.mutedForeground,
-          border: theme.surfaceBorder,
-          dot: theme.mutedForeground,
-        };
-      case "neutral":
-      default:
-        return {
-          bg: isDark ? "#1a1a1a" : "#f4f4f5",
-          text: isDark ? "#a3a3a3" : "#52525b",
-          border: isDark ? "#2e2e2e" : "#e4e4e7",
-          dot: isDark ? "#737373" : "#a1a1aa",
-        };
-    }
-  };
-
-  const s = getStyle();
-  const resolvedFontSize =
-    fontSize || (size === "sm" ? "10px" : theme.badgeFontSize || "11px");
-  const resolvedPadding =
-    padding || (size === "sm" ? "2px 6px" : theme.badgePadding || "3px 8px");
-
+  const small = size === "sm";
   return (
-    <table
-      style={{
-        display: "inline-table",
+    <span
+      {...paint(theme, badgePaint(variant), {
+        display: "inline-block",
+        margin,
+        padding:
+          padding || (small ? "1px 7px" : theme.badgePadding || "3px 9px"),
+        borderRadius: "999px",
+        borderWidth: "1px",
+        borderStyle: "solid",
+        fontSize: fontSize || (small ? "11px" : theme.badgeFontSize || "12px"),
+        lineHeight: "16px",
+        fontWeight: 500,
+        whiteSpace: "nowrap",
         verticalAlign: "middle",
-        margin: "0 0 16px 0",
-      }}
+        fontFamily: theme.fontFamily,
+      })}
     >
-      <tbody>
-        <tr>
-          <td
-            style={{
-              padding: resolvedPadding,
-              borderRadius: "6px",
-              backgroundColor: s.bg,
-              border: `1px solid ${s.border}`,
-              fontSize: resolvedFontSize,
-              fontWeight: "500",
-              letterSpacing: "0.02em",
-              color: s.text,
-              fontFamily: theme.fontFamily,
-              lineHeight: "14px",
-            }}
-          >
-            {dot ? (
-              <span
-                style={{
-                  display: "inline-block",
-                  width: "5px",
-                  height: "5px",
-                  borderRadius: "50%",
-                  backgroundColor: s.dot,
-                  marginRight: "6px",
-                  verticalAlign: "middle",
-                }}
-              />
-            ) : null}
-            <span style={{ verticalAlign: "middle" }}>{children}</span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+      {dot ? <span style={{ fontSize: "8px" }}>●&nbsp;&nbsp;</span> : null}
+      {children}
+    </span>
   );
 };

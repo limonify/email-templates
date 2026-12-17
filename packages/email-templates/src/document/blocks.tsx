@@ -1,14 +1,24 @@
 import * as React from "react";
-import { Heading, Hr, Img, Link, Text } from "@react-email/components";
+import { Hr, Img, Link } from "@react-email/components";
 import { EmailBadge } from "../components/badge.js";
-import { EmailButton } from "../components/button.js";
+import {
+  BUTTON_PAINT,
+  buttonSize,
+  EmailButton,
+  type ButtonVariant,
+} from "../components/button.js";
 import { CodeBox } from "../components/code-box.js";
 import { DeviceSessionCard } from "../components/device-session-card.js";
 import { GradientGlow } from "../components/gradient-glow.js";
 import { InfoCard } from "../components/info-card.js";
 import { StepsList } from "../components/steps-list.js";
 import { OTPField } from "../components/otp-field.js";
-import { nestedSurface, strongSurface, toneColor } from "../theme/surfaces.js";
+import { DetailList } from "../components/detail-list.js";
+import { EmailMeter } from "../components/meter.js";
+import { EntryList } from "../components/entry-list.js";
+import { EmailHeading, EmailText } from "../components/typography.js";
+import { paint, radius } from "../theme/tokens.js";
+import type { EmailTheme } from "../theme/types.js";
 import type {
   BlockDefinition,
   BlockRenderContext,
@@ -23,6 +33,22 @@ const SOCIAL_LABELS: Record<string, string> = {
   discord: "Discord",
   website: "Website",
 };
+
+const BUTTON_OPTIONS = [
+  { value: "primary", label: "Primary" },
+  { value: "secondary", label: "Secondary" },
+  { value: "soft", label: "Soft" },
+  { value: "outline", label: "Outline" },
+  { value: "destructive", label: "Destructive" },
+];
+
+const TONE_OPTIONS = [
+  { value: "secondary", label: "Secondary" },
+  { value: "success", label: "Success" },
+  { value: "warning", label: "Warning" },
+  { value: "error", label: "Error" },
+  { value: "info", label: "Info" },
+];
 
 const ALIGN_OPTIONS = [
   { value: "left", label: "Left" },
@@ -47,6 +73,46 @@ function toLength(value: string | number | undefined, fallback: string) {
   return typeof value === "number" ? `${value}px` : value;
 }
 
+/** A title, a line of text and perhaps a link: one column, one picture. */
+function CopyBlock({
+  title,
+  text,
+  href,
+  linkLabel,
+  theme,
+}: {
+  title?: string;
+  text?: string;
+  href?: string;
+  linkLabel?: string;
+  theme: EmailTheme;
+}) {
+  return (
+    <>
+      <EmailText tone="strong" weight="600" margin="0 0 2px" theme={theme}>
+        {title}
+      </EmailText>
+      <EmailText size="sm" theme={theme}>
+        {text}
+      </EmailText>
+      {href && linkLabel ? (
+        <EmailText size="sm" margin="8px 0 0" theme={theme}>
+          <Link
+            href={href}
+            {...paint(
+              theme,
+              { fg: "intense" },
+              { fontWeight: 500, textDecoration: "underline" },
+            )}
+          >
+            {linkLabel}
+          </Link>
+        </EmailText>
+      ) : null}
+    </>
+  );
+}
+
 export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
   heading: {
     type: "heading",
@@ -55,13 +121,13 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
     description: "Section title",
     defaultProps: {
       text: "Sign in verification",
-      size: "18px",
+      size: "22px",
       weight: "600",
       align: "left",
     },
     fields: [
       { key: "text", label: "Text", type: "text" },
-      { key: "size", label: "Font size", type: "text", placeholder: "18px" },
+      { key: "size", label: "Font size", type: "text", placeholder: "22px" },
       {
         key: "weight",
         label: "Weight",
@@ -76,19 +142,14 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
       { key: "align", label: "Align", type: "select", options: ALIGN_OPTIONS },
     ],
     render: (props, { theme }) => (
-      <Heading
-        style={{
-          fontSize: toLength(props.size, theme.headingSize || "18px"),
-          fontWeight: (props.weight || theme.headingWeight || "600") as any,
-          color: theme.foreground,
-          letterSpacing: theme.headingLetterSpacing || "-0.025em",
-          textAlign: props.align || "left",
-          margin: "0 0 8px",
-          fontFamily: theme.fontFamily,
-        }}
+      <EmailHeading
+        size={toLength(props.size, theme.headingSize || "22px")}
+        weight={props.weight}
+        align={props.align || "left"}
+        theme={theme}
       >
         {props.text}
-      </Heading>
+      </EmailHeading>
     ),
   },
 
@@ -99,10 +160,10 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
     description: "Body copy, blank line separates paragraphs",
     defaultProps: {
       text: "Use the verification code below to complete your sign in request:",
-      size: "13px",
-      lineHeight: "20px",
+      size: "15px",
+      lineHeight: "24px",
       align: "left",
-      emphasis: "muted",
+      emphasis: "body",
     },
     fields: [
       {
@@ -111,12 +172,12 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
         type: "textarea",
         help: "Backend placeholders such as {{ .UserName }} are preserved.",
       },
-      { key: "size", label: "Font size", type: "text", placeholder: "13px" },
+      { key: "size", label: "Font size", type: "text", placeholder: "15px" },
       {
         key: "lineHeight",
         label: "Line height",
         type: "text",
-        placeholder: "20px",
+        placeholder: "24px",
       },
       { key: "align", label: "Align", type: "select", options: ALIGN_OPTIONS },
       {
@@ -124,34 +185,37 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
         label: "Color",
         type: "select",
         options: [
+          { value: "body", label: "Body" },
           { value: "muted", label: "Muted" },
-          { value: "strong", label: "Foreground" },
+          { value: "strong", label: "Strong" },
         ],
       },
     ],
     render: (props, { theme }) => {
       const parts = paragraphs(props.text);
-      const color =
-        props.emphasis === "strong" ? theme.foreground : theme.mutedForeground;
       return (
         <>
           {parts.map((part, idx) => (
-            <Text
+            <EmailText
               key={idx}
-              style={{
-                fontSize: toLength(props.size, theme.bodySize || "13px"),
-                lineHeight: toLength(
-                  props.lineHeight,
-                  theme.bodyLineHeight || "20px",
-                ),
-                color,
-                textAlign: props.align || "left",
-                margin: idx === parts.length - 1 ? "0 0 12px" : "0 0 10px",
-                fontFamily: theme.fontFamily,
-              }}
+              size={toLength(props.size, theme.bodySize || "15px")}
+              lineHeight={toLength(
+                props.lineHeight,
+                theme.bodyLineHeight || "24px",
+              )}
+              tone={
+                props.emphasis === "strong"
+                  ? "strong"
+                  : props.emphasis === "muted"
+                    ? "muted"
+                    : "body"
+              }
+              align={props.align || "left"}
+              margin={idx === parts.length - 1 ? "0 0 16px" : "0 0 12px"}
+              theme={theme}
             >
               {part}
-            </Text>
+            </EmailText>
           ))}
         </>
       );
@@ -162,8 +226,9 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
     type: "button",
     label: "Button",
     group: "action",
-    description: "Primary call to action",
+    description: "Call to action",
     defaultProps: {
+      variant: "primary",
       label: "Open dashboard",
       href: "https://example.com",
       align: "left",
@@ -172,6 +237,12 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
     fields: [
       { key: "label", label: "Label", type: "text" },
       { key: "href", label: "URL", type: "url" },
+      {
+        key: "variant",
+        label: "Variant",
+        type: "select",
+        options: BUTTON_OPTIONS,
+      },
       { key: "align", label: "Align", type: "select", options: ALIGN_OPTIONS },
       {
         key: "size",
@@ -187,6 +258,8 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
     render: (props, { theme }) => (
       <EmailButton
         href={props.href}
+        margin="24px 0"
+        variant={props.variant || "primary"}
         align={props.align || "left"}
         size={props.size || "md"}
         theme={theme}
@@ -245,10 +318,7 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
             key: "variant",
             label: "Variant",
             type: "select",
-            options: [
-              { value: "primary", label: "Primary" },
-              { value: "secondary", label: "Secondary" },
-            ],
+            options: BUTTON_OPTIONS.filter(({ value }) => value !== "outline"),
           },
         ],
       },
@@ -256,66 +326,52 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
     render: (props, { theme }) => {
       const buttons: Array<Record<string, any>> = props.buttons || [];
       if (!buttons.length) return null;
-
       const attached = props.layout !== "spaced";
-      const radius = theme.buttonRadius || "8px";
-      const surface = nestedSurface(theme);
-
+      const { borderRadius: corner, ...size } = buttonSize(theme, "md");
       return (
         <div style={{ textAlign: props.align || "left", margin: "24px 0" }}>
           <table
+            role="presentation"
             style={{
               display: "inline-table",
               borderCollapse: "separate",
               borderSpacing: attached ? "0" : "8px",
-              fontFamily: theme.fontFamily,
+              marginLeft: attached ? undefined : "-8px",
             }}
           >
             <tbody>
               <tr>
                 {buttons.map((button, index) => {
-                  const isPrimary = button.variant !== "secondary";
                   // Attached buttons round only the outer corners, the way the
                   // UI's ButtonGroup squares off the inner edges.
-                  const first = index === 0;
-                  const last = index === buttons.length - 1;
-                  const corners = attached
-                    ? {
-                        borderTopLeftRadius: first ? radius : "0",
-                        borderBottomLeftRadius: first ? radius : "0",
-                        borderTopRightRadius: last ? radius : "0",
-                        borderBottomRightRadius: last ? radius : "0",
-                      }
-                    : { borderRadius: radius };
-
+                  const left = !attached || index === 0 ? corner : "0";
+                  const right =
+                    !attached || index === buttons.length - 1 ? corner : "0";
+                  // "secondary" here has always meant the quieter of the two.
+                  const variant: ButtonVariant =
+                    button.variant === "secondary"
+                      ? "outline"
+                      : button.variant || "primary";
                   return (
                     <td key={index} style={{ padding: 0 }}>
                       <Link
                         href={button.href}
-                        style={{
-                          display: "inline-block",
-                          padding: theme.buttonPadding || "10px 20px",
-                          fontSize: theme.buttonFontSize || "13px",
-                          fontWeight: "500",
-                          letterSpacing: "-0.01em",
-                          textAlign: "center",
-                          textDecoration: "none",
-                          fontFamily: theme.fontFamily,
-                          backgroundColor: isPrimary
-                            ? theme.primary
-                            : surface.bg,
-                          color: isPrimary
-                            ? theme.primaryForeground
-                            : theme.foreground,
-                          border: `1px solid ${
-                            isPrimary
-                              ? theme.primary === "#ffffff"
-                                ? "#e5e5e5"
-                                : theme.primary
-                              : surface.border
-                          }`,
-                          ...corners,
-                        }}
+                        {...paint(
+                          theme,
+                          BUTTON_PAINT[variant] ?? BUTTON_PAINT.primary,
+                          {
+                            ...size,
+                            display: "inline-block",
+                            fontWeight: 500,
+                            textAlign: "center",
+                            textDecoration: "none",
+                            fontFamily: theme.fontFamily,
+                            borderStyle: "solid",
+                            borderWidth:
+                              attached && index ? "1px 1px 1px 0" : "1px",
+                            borderRadius: `${left} ${right} ${right} ${left}`,
+                          },
+                        )}
                       >
                         {button.label}
                       </Link>
@@ -344,10 +400,9 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
         type: "select",
         options: [
           { value: "neutral", label: "Neutral" },
-          { value: "success", label: "Success" },
-          { value: "warning", label: "Warning" },
-          { value: "error", label: "Error" },
+          { value: "primary", label: "Primary" },
           { value: "outline", label: "Outline" },
+          ...TONE_OPTIONS,
         ],
       },
       { key: "dot", label: "Leading dot", type: "boolean" },
@@ -386,26 +441,28 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
         ],
       },
     ],
-    render: (props, { theme }) =>
-      props.variant === "fade" ? (
+    render: (props, { theme }) => {
+      const margin = `${toLength(props.spacing, "24px")} 0`;
+      return props.variant === "fade" ? (
         // Mirrors the UI's Separator, which fades out towards both ends.
         <div
           style={{
             height: "1px",
             width: "100%",
             background: `linear-gradient(to right, transparent, ${theme.surfaceBorder} 26%, ${theme.surfaceBorder} 74%, transparent)`,
-            margin: `${toLength(props.spacing, "20px")} 0`,
+            margin,
           }}
         />
       ) : (
         <Hr
-          style={{
-            borderColor: theme.surfaceBorder,
-            borderWidth: "1px 0 0",
-            margin: `${toLength(props.spacing, "20px")} 0`,
-          }}
+          {...paint(
+            theme,
+            { bd: "border" },
+            { borderWidth: "1px 0 0", borderStyle: "solid", margin },
+          )}
         />
-      ),
+      );
+    },
   },
 
   spacer: {
@@ -464,7 +521,7 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
           style={{
             width: toLength(props.width, "100%"),
             maxWidth: "100%",
-            borderRadius: toLength(props.radius, "8px"),
+            borderRadius: toLength(props.radius, "14px"),
             display: "inline-block",
             border: "0",
           }}
@@ -531,7 +588,7 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
             style={{
               width: toLength(props.imageWidth, "96px"),
               maxWidth: "100%",
-              borderRadius: theme.radius,
+              borderRadius: radius(theme, "md"),
               display: "block",
               border: "0",
             }}
@@ -540,45 +597,7 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
       );
       const copy = (
         <td style={{ verticalAlign: "top" }}>
-          <Text
-            style={{
-              fontSize: "13px",
-              fontWeight: "600",
-              color: theme.foreground,
-              letterSpacing: "-0.01em",
-              margin: "0 0 4px",
-              fontFamily: theme.fontFamily,
-            }}
-          >
-            {props.title}
-          </Text>
-          <Text
-            style={{
-              fontSize: "12px",
-              lineHeight: "18px",
-              color: theme.mutedForeground,
-              margin: 0,
-              fontFamily: theme.fontFamily,
-            }}
-          >
-            {props.text}
-          </Text>
-          {props.href && props.linkLabel ? (
-            <Link
-              href={props.href}
-              style={{
-                display: "inline-block",
-                marginTop: "6px",
-                fontSize: "12px",
-                fontWeight: "500",
-                color: theme.foreground,
-                textDecoration: "underline",
-                fontFamily: theme.fontFamily,
-              }}
-            >
-              {props.linkLabel}
-            </Link>
-          ) : null}
+          <CopyBlock {...props} theme={theme} />
         </td>
       );
 
@@ -664,7 +683,7 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
       return (
         <table
           style={{
-            width: "100%",
+            width: "calc(100% + 16px)",
             borderCollapse: "separate",
             borderSpacing: "8px",
             margin: "14px -8px",
@@ -681,7 +700,7 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
                       alt={image.alt || ""}
                       style={{
                         width: "100%",
-                        borderRadius: theme.radius,
+                        borderRadius: radius(theme, "md"),
                         display: "block",
                         border: "0",
                       }}
@@ -754,13 +773,13 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
     render: (props, { theme }) => {
       const columns: Array<Record<string, any>> = props.columns || [];
       if (!columns.length) return null;
-      const surface = nestedSurface(theme);
       const width = `${Math.round(100 / columns.length)}%`;
 
       return (
         <table
           style={{
-            width: "100%",
+            // The spacing also runs around the cells; let it hang out.
+            width: props.boxed ? "calc(100% + 16px)" : "calc(100% + 24px)",
             borderCollapse: "separate",
             borderSpacing: props.boxed ? "8px" : "12px",
             margin: props.boxed ? "14px -8px" : "14px -12px",
@@ -772,58 +791,24 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
               {columns.map((column, index) => (
                 <td
                   key={index}
-                  style={{
-                    width,
-                    verticalAlign: "top",
-                    ...(props.boxed
-                      ? {
-                          backgroundColor: surface.bg,
-                          border: `1px solid ${surface.border}`,
-                          borderRadius: theme.radius,
-                          padding: "12px 14px",
-                        }
-                      : {}),
-                  }}
+                  {...paint(
+                    theme,
+                    props.boxed ? { bg: "surface", bd: "border" } : {},
+                    {
+                      width,
+                      verticalAlign: "top",
+                      ...(props.boxed
+                        ? {
+                            borderWidth: "1px",
+                            borderStyle: "solid",
+                            borderRadius: radius(theme, "lg"),
+                            padding: "16px 18px",
+                          }
+                        : {}),
+                    },
+                  )}
                 >
-                  <Text
-                    style={{
-                      fontSize: "13px",
-                      fontWeight: "600",
-                      color: theme.foreground,
-                      letterSpacing: "-0.01em",
-                      margin: "0 0 4px",
-                      fontFamily: theme.fontFamily,
-                    }}
-                  >
-                    {column.title}
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: "12px",
-                      lineHeight: "18px",
-                      color: theme.mutedForeground,
-                      margin: 0,
-                      fontFamily: theme.fontFamily,
-                    }}
-                  >
-                    {column.text}
-                  </Text>
-                  {column.href && column.linkLabel ? (
-                    <Link
-                      href={column.href}
-                      style={{
-                        display: "inline-block",
-                        marginTop: "6px",
-                        fontSize: "12px",
-                        fontWeight: "500",
-                        color: theme.foreground,
-                        textDecoration: "underline",
-                        fontFamily: theme.fontFamily,
-                      }}
-                    >
-                      {column.linkLabel}
-                    </Link>
-                  ) : null}
+                  <CopyBlock {...column} theme={theme} />
                 </td>
               ))}
             </tr>
@@ -837,14 +822,23 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
     type: "otp",
     label: "OTP code",
     group: "data",
-    description: "One-time code in slot boxes",
-    defaultProps: { code: "{{ .Code }}" },
+    description: "One-time code, easy to copy",
+    defaultProps: { code: "{{ .Code }}", variant: "single" },
     fields: [
       {
         key: "code",
         label: "Code",
         type: "text",
-        help: "Six digits render as slots; anything else falls back to a single box.",
+      },
+      {
+        key: "variant",
+        label: "Style",
+        type: "select",
+        options: [
+          { value: "single", label: "One piece" },
+          { value: "slots", label: "A slot per digit" },
+        ],
+        help: "One piece copies cleanly. Slots need a code of 4 to 8 characters; a placeholder is shown in one piece.",
       },
       { key: "slotWidth", label: "Slot width", type: "text" },
       { key: "slotHeight", label: "Slot height", type: "text" },
@@ -854,6 +848,7 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
     render: (props, { theme }) => (
       <OTPField
         code={props.code ?? ""}
+        variant={props.variant || "single"}
         slotWidth={props.slotWidth || undefined}
         slotHeight={props.slotHeight || undefined}
         digitSize={props.digitSize || undefined}
@@ -881,26 +876,31 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
     group: "content",
     description: "Boxed note with an optional title",
     defaultProps: {
+      tone: "neutral",
       title: "Scheduled maintenance",
       text: "Upgrades run on Sunday between 02:00 and 02:30 UTC with zero expected downtime.",
     },
     fields: [
       { key: "title", label: "Title", type: "text" },
       { key: "text", label: "Text", type: "textarea" },
+      {
+        key: "tone",
+        label: "Tone",
+        type: "select",
+        options: [
+          { value: "neutral", label: "Neutral" },
+          { value: "primary", label: "Primary" },
+          ...TONE_OPTIONS,
+        ],
+      },
     ],
     render: (props, { theme }) => (
-      <InfoCard title={props.title || undefined} theme={theme}>
-        <Text
-          style={{
-            fontSize: "12px",
-            color: theme.mutedForeground,
-            lineHeight: "18px",
-            margin: 0,
-            fontFamily: theme.fontFamily,
-          }}
-        >
-          {props.text}
-        </Text>
+      <InfoCard
+        title={props.title || undefined}
+        tone={props.tone || "neutral"}
+        theme={theme}
+      >
+        {props.text}
       </InfoCard>
     ),
   },
@@ -1002,68 +1002,17 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
         ],
       },
     ],
-    render: (props, { theme }) => {
-      const rows: Array<Record<string, any>> = props.rows || [];
-      return (
-        <div
-          style={{
-            backgroundColor: theme.surface,
-            border: `1px solid ${theme.surfaceBorder}`,
-            borderRadius: theme.radius,
-            padding: "14px 16px",
-            margin: "20px 0",
-          }}
-        >
-          {props.title ? (
-            <Text
-              style={{
-                fontSize: "12px",
-                fontWeight: "600",
-                color: theme.foreground,
-                margin: "0 0 8px",
-                fontFamily: theme.fontFamily,
-              }}
-            >
-              {props.title}
-            </Text>
-          ) : null}
-          <table
-            style={{
-              width: "100%",
-              borderCollapse: "collapse",
-              fontFamily: theme.fontFamily,
-            }}
-          >
-            <tbody>
-              {rows.map((row, idx) => (
-                <tr key={idx}>
-                  <td
-                    style={{
-                      padding: "5px 0",
-                      fontSize: "12px",
-                      color: theme.mutedForeground,
-                    }}
-                  >
-                    {row.label}
-                  </td>
-                  <td
-                    style={{
-                      padding: "5px 0",
-                      fontSize: row.emphasis ? "13px" : "12px",
-                      fontWeight: row.emphasis ? "600" : "400",
-                      color: theme.foreground,
-                      textAlign: "right",
-                    }}
-                  >
-                    {row.value}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      );
-    },
+    render: (props, { theme }) => (
+      <DetailList
+        title={props.title || undefined}
+        rows={(props.rows || []).map((row: Record<string, any>) => ({
+          label: row.label,
+          value: row.value,
+          strong: Boolean(row.emphasis),
+        }))}
+        theme={theme}
+      />
+    ),
   },
 
   progress: {
@@ -1093,83 +1042,27 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
         type: "select",
         options: [
           { value: "accent", label: "Accent" },
-          { value: "success", label: "Success" },
-          { value: "warning", label: "Warning" },
-          { value: "error", label: "Error" },
+          { value: "primary", label: "Primary" },
+          ...TONE_OPTIONS,
         ],
       },
     ],
-    render: (props, { theme }) => {
-      const surface = nestedSurface(theme);
-      const value = String(props.value ?? "0%");
-      const width = value.includes("%") ? value : `${value}%`;
-
-      return (
-        <div
-          style={{
-            backgroundColor: surface.bg,
-            border: `1px solid ${surface.border}`,
-            borderRadius: theme.radius,
-            padding: "14px 16px",
-            margin: "18px 0",
-            fontFamily: theme.fontFamily,
-          }}
-        >
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <tbody>
-              <tr>
-                <td style={{ fontSize: "12px", color: theme.mutedForeground }}>
-                  {props.label}
-                </td>
-                <td
-                  style={{
-                    fontSize: "12px",
-                    fontWeight: "600",
-                    color: theme.foreground,
-                    textAlign: "right",
-                  }}
-                >
-                  {value}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div
-            style={{
-              width: "100%",
-              height: "6px",
-              borderRadius: "999px",
-              backgroundColor: strongSurface(theme),
-              overflow: "hidden",
-              margin: props.caption ? "8px 0 10px" : "8px 0 0",
-            }}
-          >
-            <div
-              style={{
-                width,
-                height: "6px",
-                borderRadius: "999px",
-                backgroundColor: toneColor(theme, props.tone || "accent"),
-              }}
-            />
-          </div>
-
-          {props.caption ? (
-            <Text
-              style={{
-                fontSize: "11px",
-                color: theme.mutedForeground,
-                margin: 0,
-                fontFamily: theme.fontFamily,
-              }}
-            >
-              {props.caption}
-            </Text>
-          ) : null}
-        </div>
-      );
-    },
+    render: (props, { theme }) => (
+      <InfoCard theme={theme}>
+        <EmailMeter
+          label={props.label}
+          value={props.value ?? "0%"}
+          tone={props.tone || "accent"}
+          margin="2px 0 4px"
+          theme={theme}
+        />
+        {props.caption ? (
+          <EmailText size="xs" margin="8px 0 0" theme={theme}>
+            {props.caption}
+          </EmailText>
+        ) : null}
+      </InfoCard>
+    ),
   },
 
   "link-list": {
@@ -1202,67 +1095,24 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
         ],
       },
     ],
-    render: (props, { theme }) => {
-      const links: Array<Record<string, any>> = props.links || [];
-      return (
-        <div style={{ margin: "18px 0" }}>
-          {props.title ? (
-            <Text
-              style={{
-                fontSize: "11px",
-                fontWeight: "600",
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-                color: theme.mutedForeground,
-                margin: "0 0 10px",
-                fontFamily: theme.fontFamily,
-              }}
-            >
-              {props.title}
-            </Text>
-          ) : null}
-          {links.map((link, idx) => (
-            <div
-              key={idx}
-              style={{
-                paddingBottom: "12px",
-                marginBottom: "12px",
-                borderBottom:
-                  idx === links.length - 1
-                    ? "none"
-                    : `1px solid ${theme.surfaceBorder}`,
-              }}
-            >
-              <Link
-                href={link.href}
-                style={{
-                  fontSize: "13px",
-                  fontWeight: "600",
-                  color: theme.foreground,
-                  textDecoration: "none",
-                  fontFamily: theme.fontFamily,
-                }}
-              >
-                {link.label}
-              </Link>
-              {link.description ? (
-                <Text
-                  style={{
-                    fontSize: "12px",
-                    lineHeight: "18px",
-                    color: theme.mutedForeground,
-                    margin: "4px 0 0",
-                    fontFamily: theme.fontFamily,
-                  }}
-                >
-                  {link.description}
-                </Text>
-              ) : null}
-            </div>
-          ))}
-        </div>
-      );
-    },
+    render: (props, { theme }) => (
+      <>
+        {props.title ? (
+          <EmailHeading level="section" margin="24px 0 0" theme={theme}>
+            {props.title}
+          </EmailHeading>
+        ) : null}
+        <EntryList
+          entries={(props.links || []).map((link: Record<string, any>) => ({
+            title: link.label,
+            url: link.href,
+            description: link.description,
+          }))}
+          margin="0 0 8px"
+          theme={theme}
+        />
+      </>
+    ),
   },
 
   "bullet-list": {
@@ -1299,47 +1149,38 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
     ],
     render: (props, { theme }) => {
       const items: Array<Record<string, any>> = props.items || [];
-      const marker =
-        props.marker === "check" ? "✓" : props.marker === "dash" ? "–" : "•";
-
+      const check = props.marker === "check";
+      const marker = check ? "✓" : props.marker === "dash" ? "–" : "•";
+      const cell: React.CSSProperties = {
+        verticalAlign: "top",
+        paddingBottom: "8px",
+        fontSize: theme.bodySize || "15px",
+        lineHeight: theme.bodyLineHeight || "24px",
+        fontFamily: theme.fontFamily,
+      };
       return (
         <table
+          role="presentation"
+          width="100%"
           style={{
             width: "100%",
             borderCollapse: "collapse",
-            margin: "14px 0 18px",
-            fontFamily: theme.fontFamily,
+            margin: "12px 0 16px",
           }}
         >
           <tbody>
             {items.map((item, index) => (
               <tr key={index}>
                 <td
-                  style={{
-                    width: "18px",
-                    verticalAlign: "top",
-                    paddingBottom: "8px",
-                    fontSize: "13px",
-                    lineHeight: "20px",
-                    color:
-                      props.marker === "check"
-                        ? theme.accent
-                        : theme.mutedForeground,
-                  }}
+                  {...paint(
+                    theme,
+                    { fg: check ? "accent" : "muted-fg" },
+                    { ...cell, width: "22px" },
+                  )}
                 >
                   {marker}
                 </td>
-                <td
-                  style={{
-                    verticalAlign: "top",
-                    paddingBottom: "8px",
-                    fontSize: "13px",
-                    lineHeight: "20px",
-                    color: theme.mutedForeground,
-                  }}
-                >
-                  {item.text}
-                </td>
+                <td {...paint(theme, { fg: "body" }, cell)}>{item.text}</td>
               </tr>
             ))}
           </tbody>
@@ -1365,36 +1206,25 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
     ],
     render: (props, { theme }) => (
       <div
-        style={{
-          borderLeft: `2px solid ${theme.accent}`,
-          padding: "2px 0 2px 14px",
-          margin: "18px 0",
-          fontFamily: theme.fontFamily,
-        }}
+        {...paint(
+          theme,
+          { bd: "border" },
+          {
+            borderWidth: "0 0 0 3px",
+            borderStyle: "solid",
+            padding: "2px 0 2px 16px",
+            margin: "20px 0",
+          },
+        )}
       >
-        <Text
-          style={{
-            fontSize: "13px",
-            lineHeight: "20px",
-            color: theme.foreground,
-            margin: "0 0 6px",
-            fontFamily: theme.fontFamily,
-          }}
-        >
+        <EmailText tone="strong" margin="0" theme={theme}>
           {props.text}
-        </Text>
+        </EmailText>
         {props.author ? (
-          <Text
-            style={{
-              fontSize: "11px",
-              color: theme.mutedForeground,
-              margin: 0,
-              fontFamily: theme.fontFamily,
-            }}
-          >
+          <EmailText size="sm" margin="6px 0 0" theme={theme}>
             {props.author}
-            {props.role ? ` · ${props.role}` : ""}
-          </Text>
+            {props.role ? `, ${props.role}` : ""}
+          </EmailText>
         ) : null}
       </div>
     ),
@@ -1440,37 +1270,29 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
     ],
     render: (props, { theme }) => {
       const links: Array<Record<string, any>> = props.links || [];
-      const surface = nestedSurface(theme);
-
       return (
-        <div
-          style={{
-            textAlign: props.align || "left",
-            margin: "18px 0",
-            fontFamily: theme.fontFamily,
-          }}
-        >
-          {/* Chips rather than icons: Gmail strips inline SVG, and a remote
-              icon sprite disappears entirely when images are blocked. */}
+        <div style={{ textAlign: props.align || "left", margin: "20px 0" }}>
+          {/* Words rather than icons: Gmail strips inline SVG, and a remote
+       icon disappears entirely when images are blocked. */}
           {links.map((link, index) => (
             <Link
               key={index}
               href={link.url}
-              style={{
-                display: "inline-block",
-                padding: "5px 10px",
-                marginRight: "8px",
-                marginBottom: "6px",
-                borderRadius: "999px",
-                backgroundColor: surface.bg,
-                border: `1px solid ${surface.border}`,
-                fontSize: "11px",
-                fontWeight: "500",
-                letterSpacing: "0.02em",
-                color: theme.foreground,
-                textDecoration: "none",
-                fontFamily: theme.fontFamily,
-              }}
+              {...paint(
+                theme,
+                { bg: "card", fg: "intense", bd: "border" },
+                {
+                  ...buttonSize(theme, "sm"),
+                  display: "inline-block",
+                  marginRight: "8px",
+                  marginBottom: "8px",
+                  borderWidth: "1px",
+                  borderStyle: "solid",
+                  fontWeight: 500,
+                  textDecoration: "none",
+                  fontFamily: theme.fontFamily,
+                },
+              )}
             >
               {link.label || SOCIAL_LABELS[link.platform] || link.platform}
             </Link>
@@ -1510,12 +1332,15 @@ export const BLOCK_REGISTRY: Record<BlockType, BlockDefinition> = {
       // Unstyled markup inherits the document's body copy rather than the
       // client default, which would be black text on a dark card.
       <div
-        style={{
-          fontFamily: theme.fontFamily,
-          fontSize: theme.bodySize || "13px",
-          lineHeight: theme.bodyLineHeight || "20px",
-          color: theme.mutedForeground,
-        }}
+        {...paint(
+          theme,
+          { fg: "body" },
+          {
+            fontFamily: theme.fontFamily,
+            fontSize: theme.bodySize || "15px",
+            lineHeight: theme.bodyLineHeight || "24px",
+          },
+        )}
         dangerouslySetInnerHTML={{ __html: props.html ?? "" }}
       />
     ),

@@ -1,12 +1,11 @@
 import * as React from "react";
-import { Heading, Text } from "@react-email/components";
 import {
   EmailLayout,
+  EmailIntro,
   type EmailLayoutProps,
 } from "../components/email-layout.js";
 import { EmailButton } from "../components/button.js";
-import { EmailBadge } from "../components/badge.js";
-import { InfoCard } from "../components/info-card.js";
+import { EmailText } from "../components/typography.js";
 import type { EmailTheme } from "../theme/types.js";
 
 export interface MagicLinkEmailProps extends Partial<
@@ -18,19 +17,17 @@ export interface MagicLinkEmailProps extends Partial<
   loginUrl?: string;
   buttonText?: string;
   expiresIn?: string;
-  securityNoticeTitle?: string;
   securityNoticeText?: string;
 }
 
 export const MagicLinkEmail: React.FC<MagicLinkEmailProps> = ({
   appName = "{{ .AppName }}",
-  badgeText = "Sign in",
+  badgeText,
   heading,
   description,
   loginUrl = "{{ .LoginURL }}",
   buttonText = "Sign in to account",
   expiresIn = "{{ .ExpiresIn }}",
-  securityNoticeTitle = "Security note",
   securityNoticeText,
   theme,
   ...layoutProps
@@ -45,47 +42,20 @@ export const MagicLinkEmail: React.FC<MagicLinkEmailProps> = ({
 
   return (
     <EmailLayout
-      previewText={`Sign in link for ${appName}`}
+      previewText={resolvedDescription}
       appName={appName}
       theme={theme}
       {...layoutProps}
     >
-      <EmailBadge variant="neutral" theme={theme}>
-        {badgeText}
-      </EmailBadge>
-
-      <Heading
-        style={{
-          fontSize: "18px",
-          fontWeight: "600",
-          color: theme.foreground,
-          margin: "0 0 8px",
-          letterSpacing: "-0.025em",
-          fontFamily: theme.fontFamily,
-        }}
-      >
-        {resolvedHeading}
-      </Heading>
-
-      <Text
-        style={{
-          fontSize: "13px",
-          color: theme.mutedForeground,
-          lineHeight: "20px",
-          margin: "0 0 12px",
-          fontFamily: theme.fontFamily,
-        }}
-      >
+      <EmailIntro badgeText={badgeText} heading={resolvedHeading} theme={theme}>
         {resolvedDescription}
-      </Text>
-
+      </EmailIntro>
       <EmailButton href={loginUrl} theme={theme}>
         {buttonText}
       </EmailButton>
-
-      <InfoCard title={securityNoticeTitle} theme={theme}>
+      <EmailText size="sm" margin="20px 0 0" theme={theme}>
         {resolvedNotice}
-      </InfoCard>
+      </EmailText>
     </EmailLayout>
   );
 };
