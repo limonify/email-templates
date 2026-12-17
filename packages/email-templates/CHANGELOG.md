@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/limonify/email-templates/compare/email-templates-v1.2.0...email-templates-v2.0.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* the emails look different, neutral badges are gone by default, securityNoticeTitle is removed, OTPField shows one piece unless variant is "slots", and the CLI generates both palettes by default.
+
+### Features
+
+* emails that look like @limonify/ui 4 ([a111e65](https://github.com/limonify/email-templates/commit/a111e65736dffafa1ea099c9d3b1b35ddc06fecd))
+
 ## [1.2.0](https://github.com/limonify/email-templates/compare/email-templates-v1.1.1...email-templates-v1.2.0) (2026-09-13)
 
 
