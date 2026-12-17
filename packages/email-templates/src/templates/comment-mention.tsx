@@ -1,11 +1,11 @@
 import * as React from "react";
-import { Heading, Text } from "@react-email/components";
 import {
   EmailLayout,
+  EmailIntro,
   type EmailLayoutProps,
 } from "../components/email-layout.js";
 import { EmailButton } from "../components/button.js";
-import { EmailBadge } from "../components/badge.js";
+import { InfoCard } from "../components/info-card.js";
 import type { EmailTheme } from "../theme/types.js";
 
 export interface CommentMentionEmailProps extends Partial<
@@ -23,7 +23,7 @@ export interface CommentMentionEmailProps extends Partial<
 
 export const CommentMentionEmail: React.FC<CommentMentionEmailProps> = ({
   appName = "{{ .AppName }}",
-  badgeText = "Mention",
+  badgeText,
   authorName = "{{ .AuthorName }}",
   targetName = "{{ .TargetName }}",
   commentBody = "@alex Can you review the updated design tokens for the native release?",
@@ -34,73 +34,23 @@ export const CommentMentionEmail: React.FC<CommentMentionEmailProps> = ({
   theme,
   ...layoutProps
 }) => {
-  const isDark =
-    theme.background === "#0a0a0a" || theme.background.startsWith("#0");
-  const cardBg = isDark ? "#111111" : "#f9f9fb";
-  const cardBorder = isDark ? "#222222" : "#ebebeb";
-
   const resolvedHeading = heading || `${authorName} mentioned you`;
   const resolvedDescription =
     description || `${authorName} tagged you in a discussion on ${targetName}:`;
 
   return (
     <EmailLayout
-      previewText={`${authorName} mentioned you in ${targetName}`}
+      previewText={commentBody}
       appName={appName}
       theme={theme}
       {...layoutProps}
     >
-      <EmailBadge variant="neutral" theme={theme}>
-        {badgeText}
-      </EmailBadge>
-
-      <Heading
-        style={{
-          fontSize: "18px",
-          fontWeight: "600",
-          color: theme.foreground,
-          margin: "0 0 8px",
-          letterSpacing: "-0.025em",
-          fontFamily: theme.fontFamily,
-        }}
-      >
-        {resolvedHeading}
-      </Heading>
-
-      <Text
-        style={{
-          fontSize: "13px",
-          color: theme.mutedForeground,
-          lineHeight: "20px",
-          margin: "0 0 16px",
-          fontFamily: theme.fontFamily,
-        }}
-      >
+      <EmailIntro badgeText={badgeText} heading={resolvedHeading} theme={theme}>
         {resolvedDescription}
-      </Text>
-
-      {/* Quote bubble */}
-      <div
-        style={{
-          backgroundColor: cardBg,
-          borderRadius: "8px",
-          border: `1px solid ${cardBorder}`,
-          padding: "14px 16px",
-          margin: "16px 0 20px",
-          fontFamily: theme.fontFamily,
-        }}
-      >
-        <div
-          style={{
-            fontSize: "13px",
-            color: theme.foreground,
-            lineHeight: "22px",
-          }}
-        >
-          {commentBody}
-        </div>
-      </div>
-
+      </EmailIntro>
+      <InfoCard title={authorName} theme={theme}>
+        {commentBody}
+      </InfoCard>
       <EmailButton href={threadUrl} theme={theme}>
         {buttonText}
       </EmailButton>

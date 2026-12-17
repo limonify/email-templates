@@ -320,6 +320,7 @@ function ThemePanel() {
           onChange={setMode}
           options={[
             { value: "dark", label: "Dark" },
+            { value: "auto", label: "Auto" },
             { value: "light", label: "Light" },
           ]}
         />

@@ -18,8 +18,8 @@ export function createEmptyDocument(
     branding: {
       appName: "Limonify",
       logoUrl: DEFAULT_LOGO,
-      logoWidth: 26,
-      logoHeight: 26,
+      logoWidth: 28,
+      logoHeight: 28,
       showBrandName: true,
       supportUrl: "https://limonify.com/support",
       supportText: "Need help or have questions?",
@@ -60,12 +60,11 @@ export const DOCUMENT_PRESETS: DocumentPreset[] = [
   {
     id: "otp",
     label: "Verification code",
-    description: "Badge, heading, OTP slots and an expiry note",
+    description: "Heading, a code to copy and an expiry note",
     build: () =>
       document(
         "Verification code",
         [
-          createBlock("badge", { text: "Verification code" }),
           createBlock("heading", { text: "Sign in verification" }),
           createBlock("text", {
             text: "Use the verification code below to complete your sign in request:",
@@ -73,8 +72,9 @@ export const DOCUMENT_PRESETS: DocumentPreset[] = [
           createBlock("otp", { code: "{{ .Code }}" }),
           createBlock("text", {
             text: "This code expires in {{ .ExpiresIn }}. If you did not request it, you can safely ignore this email.",
-            size: "12px",
-            lineHeight: "18px",
+            size: "14px",
+            lineHeight: "20px",
+            emphasis: "muted",
           }),
         ],
         { meta: { subject: "Your verification code", previewText: "" } },
@@ -88,7 +88,6 @@ export const DOCUMENT_PRESETS: DocumentPreset[] = [
       document(
         "Welcome",
         [
-          createBlock("badge", { text: "Welcome", variant: "success" }),
           createBlock("heading", { text: "Welcome to {{ .AppName }}" }),
           createBlock("text", {
             text: "Hi {{ .UserName }}, your account is ready. Here is how to get the most out of it in the first five minutes:",
@@ -110,7 +109,6 @@ export const DOCUMENT_PRESETS: DocumentPreset[] = [
       document(
         "Announcement",
         [
-          createBlock("badge", { text: "Announcement" }),
           createBlock("heading", { text: "{{ .Subject }}" }),
           createBlock("text", { text: "{{ .Message }}" }),
           createBlock("info-card"),
@@ -130,7 +128,6 @@ export const DOCUMENT_PRESETS: DocumentPreset[] = [
       document(
         "Security alert",
         [
-          createBlock("badge", { text: "Security alert", variant: "warning" }),
           createBlock("heading", { text: "New sign in to your account" }),
           createBlock("text", {
             text: "We noticed a sign in from a device we do not recognise. If this was you, no action is needed.",
@@ -181,7 +178,7 @@ export function parseDocument(input: unknown): EmailDocument {
     version: 1,
     id: raw.id || base.id,
     meta: { ...base.meta, ...(raw.meta || {}) },
-    mode: raw.mode === "light" ? "light" : "dark",
+    mode: raw.mode === "light" || raw.mode === "auto" ? raw.mode : "dark",
     theme: { ...base.theme, ...(raw.theme || {}) },
     branding: { ...base.branding, ...(raw.branding || {}) },
     blocks,

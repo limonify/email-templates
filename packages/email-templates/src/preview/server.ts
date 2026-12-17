@@ -3,10 +3,7 @@ import {
   type TemplateId,
   renderTemplateToHtml,
 } from "../generator/render.js";
-import {
-  defaultLimonifyDarkTheme,
-  defaultLimonifyLightTheme,
-} from "../theme/defaults.js";
+import { defaultThemeFor } from "../theme/defaults.js";
 import type { EmailTheme, TemplateEngine } from "../theme/types.js";
 import { LOCALES_REGISTRY, type SupportedLocale } from "../i18n/index.js";
 
@@ -33,11 +30,10 @@ export function startPreviewServer(port: number = 3000) {
           "en") as SupportedLocale;
         const useDummy = url.searchParams.get("dummy") === "true";
 
-        const baseTheme: EmailTheme =
-          mode === "light"
-            ? defaultLimonifyLightTheme
-            : defaultLimonifyDarkTheme;
-        const theme: EmailTheme = { ...baseTheme, cardStyle };
+        const theme: EmailTheme = {
+          ...defaultThemeFor(mode === "light" ? "light" : "dark"),
+          cardStyle,
+        };
 
         let dummyProps: Record<string, any> = {};
         if (useDummy) {
@@ -45,8 +41,8 @@ export function startPreviewServer(port: number = 3000) {
             appName: "Limonify",
             logoUrl:
               "https://raw.githubusercontent.com/limonify/email-templates/main/.github/assets/logo.png",
-            logoWidth: 26,
-            logoHeight: 26,
+            logoWidth: 28,
+            logoHeight: 28,
             code: "849201",
             userName: "Alex Morgan",
             inviterName: "Sarah Connor",
@@ -152,8 +148,8 @@ export function startPreviewServer(port: number = 3000) {
               appName: "Limonify",
               logoUrl:
                 "https://raw.githubusercontent.com/limonify/email-templates/main/.github/assets/logo.png",
-              logoWidth: 26,
-              logoHeight: 26,
+              logoWidth: 28,
+              logoHeight: 28,
             },
             dummyProps,
             locale,
@@ -497,7 +493,7 @@ export function startPreviewServer(port: number = 3000) {
       </div>
     </header>
     <div class="viewport-container">
-      <iframe id="preview-frame" src="/api/render?template=otp&mode=dark&cardStyle=double-frame&dummy=true&locale=en" width="520px" height="740px"></iframe>
+      <iframe id="preview-frame" src="/api/render?template=otp&mode=dark&cardStyle=double-frame&dummy=true&locale=en" width="600px" height="740px"></iframe>
     </div>
   </main>
 

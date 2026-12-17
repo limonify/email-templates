@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import pkg from "../package.json" with { type: "json" };
 import { Command } from "commander";
 import * as p from "@clack/prompts";
 import pc from "picocolors";
@@ -9,12 +10,10 @@ import {
   type TemplateId,
   renderTemplateToHtml,
 } from "./generator/render.js";
-import {
-  defaultLimonifyDarkTheme,
-  defaultLimonifyLightTheme,
-} from "./theme/defaults.js";
+import { defaultThemeFor } from "./theme/defaults.js";
 import { parseCssFile } from "./theme/parser-node.js";
 import type {
+  EmailColorMode,
   EmailTheme,
   TemplateEngine,
   BrandingConfig,
@@ -42,7 +41,7 @@ program
   .description(
     "Production-grade, design-system-first email templates generator for Go and backend engines",
   )
-  .version("1.0.0")
+  .version(pkg.version)
   .option("-c, --config <path>", "Path to custom limonify-email.config.json")
   .option("-o, --output <dir>", "Output directory for generated templates")
   .option(
@@ -53,7 +52,7 @@ program
     "--theme-css <path>",
     "Path to your tailwind/CSS stylesheet with :root and .dark variables",
   )
-  .option("--mode <mode>", "Color mode: dark or light", "dark")
+  .option("--mode <mode>", "Color mode: auto, light or dark")
   .option("--engine <engine>", "Target template engine: go, handlebars, raw")
   .option(
     "--all",
@@ -200,26 +199,23 @@ program
     }
 
     // 4. Mode Selection
-    let mode: "dark" | "light" =
-      (options.mode as "dark" | "light") || loadedConfig?.mode || "dark";
+    let mode: EmailColorMode = options.mode || loadedConfig?.mode || "auto";
     if (!options.all && !options.mode && !loadedConfig?.mode) {
       const selectedMode = await p.select({
         message: "Default color appearance for email clients:",
         options: [
-          {
-            value: "dark",
-            label: "Dark Mode (Deep neutral / #0a0a0a surface)",
-          },
-          { value: "light", label: "Light Mode (Clean crisp white surface)" },
+          { value: "auto", label: "Auto (follows the reader's mail client)" },
+          { value: "light", label: "Light" },
+          { value: "dark", label: "Dark" },
         ],
-        initialValue: "dark",
+        initialValue: "auto",
       });
 
       if (p.isCancel(selectedMode)) {
         p.cancel("Operation cancelled.");
         process.exit(0);
       }
-      mode = selectedMode as "dark" | "light";
+      mode = selectedMode as EmailColorMode;
     }
 
     // 5. Output directory
@@ -240,10 +236,7 @@ program
     }
 
     // 6. Theme CSS integration (optional)
-    let theme: EmailTheme =
-      mode === "light"
-        ? { ...defaultLimonifyLightTheme }
-        : { ...defaultLimonifyDarkTheme };
+    let theme: EmailTheme = { ...defaultThemeFor(mode) };
 
     const themeCssPath = options.themeCss || loadedConfig?.themeCssPath;
     if (themeCssPath && fs.existsSync(themeCssPath)) {
@@ -268,8 +261,8 @@ program
       appName: "{{ .AppName }}",
       logoUrl:
         "https://raw.githubusercontent.com/limonify/email-templates/main/.github/assets/logo.png",
-      logoWidth: 26,
-      logoHeight: 26,
+      logoWidth: 28,
+      logoHeight: 28,
       ...loadedConfig?.branding,
     };
 

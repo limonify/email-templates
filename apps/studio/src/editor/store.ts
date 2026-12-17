@@ -200,7 +200,7 @@ export function updateMeta(patch: Partial<EmailDocument["meta"]>) {
   });
 }
 
-export function setMode(mode: "dark" | "light") {
+export function setMode(mode: EmailDocument["mode"]) {
   commit((doc) => {
     doc.mode = mode;
   });

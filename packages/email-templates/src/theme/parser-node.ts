@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { EmailTheme } from "./types.js";
+import type { EmailColorMode, EmailTheme } from "./types.js";
 import { parseCssTheme, stripComments } from "./parser.js";
 
 const MAX_IMPORT_DEPTH = 16;
@@ -60,9 +60,13 @@ function flattenCss(filePath: string, seen: Set<string>, depth = 0): string {
   );
 }
 
+/**
+ * The theme of a stylesheet and everything it imports. `auto` reads both its
+ * palettes, for an email that follows the reader's colour scheme.
+ */
 export function parseCssFile(
   filePath: string,
-  mode: "light" | "dark" = "dark",
+  mode: EmailColorMode = "dark",
 ): EmailTheme {
   if (!fs.existsSync(filePath)) {
     throw new Error(`CSS file not found: ${filePath}`);

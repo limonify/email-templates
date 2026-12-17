@@ -10,9 +10,20 @@ import {
   Text,
 } from "@react-email/components";
 import { BrandLogo } from "./brand-logo.js";
+import { EmailBadge, type BadgeVariant } from "./badge.js";
+import { EmailHeading, EmailText } from "./typography.js";
+import {
+  darkStylesheet,
+  frameRadius,
+  isDarkTheme,
+  paint,
+  radius,
+} from "../theme/tokens.js";
 import type { EmailTheme, SocialLink } from "../theme/types.js";
 
 export interface EmailLayoutProps {
+  /** Language of the message, for screen readers and translation prompts. */
+  lang?: string;
   previewText?: string;
   appName?: string;
   logoUrl?: string;
@@ -33,7 +44,9 @@ export interface EmailLayoutProps {
   badgeText?: string;
   supportUrl?: string;
   supportText?: string;
+  supportLinkText?: string;
   unsubscribeUrl?: string;
+  unsubscribeText?: string;
   companyAddress?: string;
   copyrightText?: string;
   socialLinks?: SocialLink[];
@@ -56,17 +69,60 @@ const WRAP_STYLE = {
   wordBreak: "break-word",
 } as const;
 
+/** React Email paints and pads the page on a cell inside the body, not on it. */
+const PAGE = ".lm-body>table>tbody>tr>td";
+
 const RESPONSIVE_CSS = `
 .lm-wrap{overflow-wrap:anywhere;word-break:break-word}
 @media only screen and (max-width:480px){
-.lm-body{padding:20px 0 !important}
+${PAGE}{padding:20px 0 !important}
 .lm-container{padding:0 10px !important}
-.lm-card{padding:20px 16px !important}
-.lm-otp-slot{width:34px !important;height:40px !important}
-.lm-otp-digit{font-size:17px !important;letter-spacing:0 !important}
+.lm-frame{padding:6px !important}
+.lm-card{padding:24px 20px !important}
+.lm-btn{display:block !important;padding-top:13px !important;padding-bottom:13px !important}
+.lm-code{font-size:28px !important;letter-spacing:6px !important}
+.lm-otp-slot{width:40px !important;height:44px !important}
 }`.replace(/\n/g, "");
 
+const SOCIAL_LABELS: Record<SocialLink["platform"], string> = {
+  github: "GitHub",
+  twitter: "X",
+  discord: "Discord",
+  linkedin: "LinkedIn",
+  website: "Website",
+};
+
+/** Links of the footer, a dot between each two. */
+function FooterLinks({
+  links,
+  theme,
+}: {
+  links: ReadonlyArray<{ label: string; url: string }>;
+  theme: EmailTheme;
+}) {
+  return (
+    <>
+      {links.map(({ label, url }, index) => (
+        <React.Fragment key={url}>
+          {index ? " · " : null}
+          <Link
+            href={url}
+            {...paint(
+              theme,
+              { fg: "muted-fg" },
+              { textDecoration: "underline" },
+            )}
+          >
+            {label}
+          </Link>
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
+
 export const EmailLayout: React.FC<EmailLayoutProps> = ({
+  lang = "en",
   previewText,
   appName = "Limonify",
   logoUrl,
@@ -79,68 +135,106 @@ export const EmailLayout: React.FC<EmailLayoutProps> = ({
   containerWidth,
   cardPadding,
   cardRadius,
-  headingSize,
-  headingWeight,
-  headingLetterSpacing,
-  bodySize,
-  bodyLineHeight,
-  badgeText,
-  supportUrl = "https://limonify.com/support",
+  supportUrl,
   supportText = "Need help or have questions?",
+  supportLinkText = "Contact support",
   unsubscribeUrl,
+  unsubscribeText = "Unsubscribe",
   companyAddress,
   copyrightText,
-  socialLinks,
-  align = "left",
+  socialLinks = [],
   cardStyle = "double-frame",
   children,
   theme,
 }) => {
-  const isDark =
-    theme.background === "#0a0a0a" || theme.background.startsWith("#0");
-  const outerBg = isDark ? "#141414" : "#f4f4f5";
-  const outerBorder = isDark ? "#222222" : "#e4e4e7";
-  const innerBg = isDark ? "#0a0a0a" : "#ffffff";
-  const innerBorder = isDark ? "#1f1f1f" : "#e5e5e5";
+  const style = theme.cardStyle || cardStyle;
+  const innerRadius = cardRadius || radius(theme, "xl");
+  const padding = cardPadding || theme.cardPadding || "32px";
+  // Tells the client which palettes the message has, so that it does not
+  // invert colours of its own accord.
+  const scheme = theme.dark
+    ? "light dark"
+    : isDarkTheme(theme)
+      ? "dark"
+      : "light";
+  const footerLinks = [
+    ...socialLinks.map(({ platform, url }) => ({
+      label: SOCIAL_LABELS[platform] ?? platform,
+      url,
+    })),
+    ...(unsubscribeUrl
+      ? [{ label: unsubscribeText, url: unsubscribeUrl }]
+      : []),
+  ];
 
-  const resolvedCardStyle = theme.cardStyle || cardStyle;
-  const resolvedContainerWidth =
-    containerWidth || theme.containerWidth || "520px";
-  const resolvedCardPadding = cardPadding || theme.cardPadding || "30px 28px";
-  const resolvedInnerRadius = cardRadius || theme.radius || "9px";
+  const card = (
+    <div
+      {...paint(
+        theme,
+        // Inside a frame the card needs only a faint edge.
+        {
+          bg: "card",
+          bd: style === "double-frame" ? "border-muted" : "border",
+        },
+        {
+          borderWidth: "1px",
+          borderStyle: "solid",
+          borderRadius: innerRadius,
+          padding,
+          ...WRAP_STYLE,
+        },
+        "lm-card lm-wrap",
+      )}
+    >
+      {children}
+    </div>
+  );
 
   return (
-    <Html>
+    <Html lang={lang}>
       <Head>
         {/* Without this, Gmail on Android and several webmail clients lay the
             message out at desktop width and then zoom out, shrinking the text. */}
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content={scheme} />
+        <meta name="supported-color-schemes" content={scheme} />
         <style
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: RESPONSIVE_CSS }}
         />
+        {/* On its own: a client that cannot read it drops only this sheet. */}
+        {theme.dark ? (
+          <style
+            // eslint-disable-next-line react/no-danger
+            dangerouslySetInnerHTML={{
+              __html: `:root{color-scheme:light dark}${darkStylesheet(theme, PAGE)}`,
+            }}
+          />
+        ) : null}
       </Head>
       {previewText ? <Preview>{previewText}</Preview> : null}
       <Body
-        className="lm-body"
-        style={{
-          backgroundColor: theme.background,
-          fontFamily: theme.fontFamily,
-          margin: 0,
-          padding: "40px 0",
-          WebkitFontSmoothing: "antialiased",
-        }}
+        {...paint(
+          theme,
+          { bg: "canvas" },
+          {
+            fontFamily: theme.fontFamily,
+            margin: 0,
+            padding: "40px 0",
+            WebkitFontSmoothing: "antialiased",
+          },
+          "lm-body",
+        )}
       >
         <Container
           className="lm-container"
           style={{
-            maxWidth: resolvedContainerWidth,
+            maxWidth: containerWidth || theme.containerWidth || "560px",
             margin: "0 auto",
             padding: "0 16px",
           }}
         >
-          {/* Header Brand */}
-          <Section style={{ marginBottom: "20px" }}>
+          <Section style={{ padding: "0 8px 20px" }}>
             <BrandLogo
               appName={appName}
               logoUrl={logoUrl}
@@ -154,106 +248,131 @@ export const EmailLayout: React.FC<EmailLayoutProps> = ({
             />
           </Section>
 
-          {/* Limonify Card Shell */}
-          {resolvedCardStyle === "double-frame" ? (
-            <Section
-              style={{
-                backgroundColor: outerBg,
-                borderRadius: "12px",
-                border: `1px solid ${outerBorder}`,
-                padding: "5px",
-              }}
+          {style === "double-frame" ? (
+            <div
+              {...paint(
+                theme,
+                { bg: "frame", bd: "border-muted" },
+                {
+                  borderWidth: "1px",
+                  borderStyle: "solid",
+                  borderRadius: frameRadius(innerRadius),
+                  padding: "8px",
+                },
+                "lm-frame",
+              )}
             >
-              <div
-                className="lm-card lm-wrap"
-                style={{
-                  backgroundColor: innerBg,
-                  borderRadius: resolvedInnerRadius,
-                  border: `1px solid ${innerBorder}`,
-                  padding: resolvedCardPadding,
-                  ...WRAP_STYLE,
-                }}
-              >
-                {children}
-              </div>
-            </Section>
-          ) : resolvedCardStyle === "single" ? (
-            <Section
-              className="lm-card lm-wrap"
-              style={{
-                backgroundColor: innerBg,
-                borderRadius: resolvedInnerRadius,
-                border: `1px solid ${innerBorder}`,
-                padding: resolvedCardPadding,
-                ...WRAP_STYLE,
-              }}
-            >
-              {children}
-            </Section>
+              {card}
+            </div>
+          ) : style === "single" ? (
+            card
           ) : (
-            <Section
+            <div
               className="lm-wrap"
-              style={{ padding: "8px 0", ...WRAP_STYLE }}
+              style={{ padding: "8px 8px 0", ...WRAP_STYLE }}
             >
               {children}
-            </Section>
+            </div>
           )}
 
-          {/* Footer Section */}
           <Section
             className="lm-wrap"
-            style={{ marginTop: "28px", textAlign: "left", ...WRAP_STYLE }}
+            style={{ padding: "24px 8px 0", ...WRAP_STYLE }}
           >
             {supportUrl ? (
-              <Text
-                style={{
-                  fontSize: "12px",
-                  color: theme.mutedForeground,
-                  lineHeight: "18px",
-                  margin: "0 0 6px",
-                  fontFamily: theme.fontFamily,
-                }}
-              >
+              <EmailText size="sm" margin="0 0 12px" theme={theme}>
                 {supportText}{" "}
                 <Link
                   href={supportUrl}
-                  style={{
-                    color: theme.foreground,
-                    textDecoration: "underline",
-                  }}
+                  {...paint(
+                    theme,
+                    { fg: "intense" },
+                    { textDecoration: "underline" },
+                  )}
                 >
-                  Contact support
+                  {supportLinkText}
                 </Link>
-              </Text>
+              </EmailText>
             ) : null}
-
+            {footerLinks.length ? (
+              <EmailText size="xs" margin="0 0 4px" theme={theme}>
+                <FooterLinks links={footerLinks} theme={theme} />
+              </EmailText>
+            ) : null}
             {companyAddress ? (
-              <Text
-                style={{
-                  fontSize: "11px",
-                  color: theme.mutedForeground,
-                  margin: "0 0 4px",
-                  fontFamily: theme.fontFamily,
-                }}
-              >
+              <EmailText size="xs" margin="0 0 4px" theme={theme}>
                 {companyAddress}
-              </Text>
+              </EmailText>
             ) : null}
-
-            <Text
-              style={{
-                fontSize: "11px",
-                color: isDark ? "#525252" : "#a1a1aa",
-                margin: 0,
-                fontFamily: theme.fontFamily,
-              }}
-            >
-              {copyrightText ||
-                `© ${new Date().getFullYear()} ${appName}. All rights reserved.`}
-            </Text>
+            <EmailText size="xs" theme={theme}>
+              {copyrightText || `© ${new Date().getFullYear()} ${appName}`}
+            </EmailText>
           </Section>
         </Container>
       </Body>
     </Html>
   );
 };
+
+export interface EmailIntroProps {
+  /** A status worth a pill: paid, failed, shipped. Most emails have none. */
+  badgeText?: string;
+  badgeVariant?: BadgeVariant;
+  heading?: string;
+  children?: React.ReactNode;
+  headingSize?: string;
+  headingWeight?: string | number;
+  headingLetterSpacing?: string;
+  bodySize?: string;
+  bodyLineHeight?: string;
+  align?: "left" | "center";
+  theme: EmailTheme;
+}
+
+/** How every email begins: what it is, and what it wants. */
+export const EmailIntro: React.FC<EmailIntroProps> = ({
+  badgeText,
+  badgeVariant = "neutral",
+  heading,
+  children,
+  headingSize,
+  headingWeight,
+  headingLetterSpacing,
+  bodySize,
+  bodyLineHeight,
+  align,
+  theme,
+}) => (
+  <>
+    {badgeText ? (
+      <div style={{ textAlign: align }}>
+        <EmailBadge variant={badgeVariant} theme={theme}>
+          {badgeText}
+        </EmailBadge>
+      </div>
+    ) : null}
+    {heading ? (
+      <EmailHeading
+        size={headingSize}
+        weight={headingWeight}
+        letterSpacing={headingLetterSpacing}
+        align={align}
+        theme={theme}
+      >
+        {heading}
+      </EmailHeading>
+    ) : null}
+    {children ? (
+      <EmailText
+        size={bodySize}
+        lineHeight={bodyLineHeight}
+        tone="body"
+        align={align}
+        margin="0 0 16px"
+        theme={theme}
+      >
+        {children}
+      </EmailText>
+    ) : null}
+  </>
+);

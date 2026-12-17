@@ -4,11 +4,9 @@ export const trLocale: EmailLocaleDictionary = {
   layout: {
     supportText: "Sorularınız mı var veya yardıma mı ihtiyacınız var?",
     contactSupport: "Destek ekibine ulaşın",
-    allRightsReserved: "Tüm hakları saklıdır.",
     unsubscribe: "E-posta bildirimlerinden ayrıl",
   },
   otp: {
-    badgeText: "Doğrulama kodu",
     heading: "Giriş doğrulaması",
     description:
       "Giriş işleminizi tamamlamak için aşağıdaki tek kullanımlık güvenlik kodunu kullanın:",
@@ -17,17 +15,14 @@ export const trLocale: EmailLocaleDictionary = {
       "Bu talebi siz yapmadıysanız bu e-postayı güvenle yok sayabilirsiniz.",
   },
   passwordReset: {
-    badgeText: "Güvenlik",
     heading: "Şifrenizi sıfırlayın",
     description:
       "Hesabınız için bir şifre sıfırlama talebi aldık. Devam etmek için aşağıdaki butona tıklayın:",
     buttonText: "Şifreyi sıfırla",
-    securityNoticeTitle: "Güvenlik notu",
     securityNoticeText:
       "Bu bağlantı {{ .ExpiresIn }} geçerlidir. Şifre sıfırlama talebinde bulunmadıysanız işlem yapmanız gerekmez.",
   },
   welcome: {
-    badgeText: "Hoş geldiniz",
     heading: "{{ .AppName }}'e hoş geldiniz",
     description:
       "Merhaba {{ .UserName }}, hesabınız hazır ve kullanıma açıldı.",
@@ -41,14 +36,13 @@ export const trLocale: EmailLocaleDictionary = {
     step3Desc: "Bileşen kütüphanesini keşfedin ve projelerinizi geliştirin.",
   },
   notification: {
-    badgeText: "Güvenlik bildirimi",
     greeting: "Merhaba {{ .UserName }},",
     actionText: "Aktiviteyi incele",
     sessionTitle: "Oturum detayları",
     deviceLabel: "Cihaz",
     locationLabel: "Konum",
     ipLabel: "IP adresi",
-    timeLabel: "Zaman damgası",
+    timeLabel: "Zaman",
   },
   paymentCompleted: {
     badgeText: "Ödendi",
@@ -64,16 +58,13 @@ export const trLocale: EmailLocaleDictionary = {
     buttonText: "Faturayı indir (PDF)",
   },
   magicLink: {
-    badgeText: "Giriş yap",
     heading: "{{ .AppName }}'e giriş yapın",
     description: "Şifresiz giriş yapmak için aşağıdaki butona tıklayın:",
     buttonText: "Hesaba giriş yap",
-    securityNoticeTitle: "Güvenlik notu",
     securityNoticeText:
       "Bu tek kullanımlık bağlantı {{ .ExpiresIn }} geçerlidir. Talebi siz yapmadıysanız yok sayabilirsiniz.",
   },
   teamInvite: {
-    badgeText: "Ekip daveti",
     heading: "Çalışma alanına katılın",
     description:
       "{{ .InviterName }}, sizi {{ .AppName }} üzerindeki {{ .WorkspaceName }} çalışma alanına katılmaya davet etti.",
@@ -84,7 +75,6 @@ export const trLocale: EmailLocaleDictionary = {
       "Bu daveti beklemiyorsanız bu e-postayı güvenle yok sayabilirsiniz.",
   },
   subscriptionCanceled: {
-    badgeText: "Abonelik",
     heading: "Abonelik iptal edildi",
     description:
       "{{ .PlanName }} aboneliğiniz iptal edildi. Mevcut fatura döneminiz sonuna kadar erişiminiz devam edecektir.",
@@ -95,7 +85,6 @@ export const trLocale: EmailLocaleDictionary = {
       "Geliştirmemiz gereken konuları bilmek isteriz. Düşüncelerinizi bizimle paylaşırsanız seviniriz.",
   },
   apiKeyCreated: {
-    badgeText: "Güvenlik",
     heading: "Yeni API anahtarı oluşturuldu",
     description:
       "Hesabınız için yeni bir API anahtarı oluşturuldu. Bu işlemi siz yapmadıysanız anahtarı derhal iptal edin.",
@@ -107,17 +96,15 @@ export const trLocale: EmailLocaleDictionary = {
       "API anahtarlarınızı asla genel repolara veya herkese açık yerlere eklemeyin.",
   },
   usageLimitWarning: {
-    badgeText: "Kullanım uyarısı",
     heading: "Kota limit uyarısı",
     description:
-      "{{ .AppName }} üzerindeki aylık {{ .MetricName }} kotanızın %{{ .UsagePercent }}'ine ulaştınız.",
+      "{{ .AppName }} üzerindeki aylık {{ .MetricName }} kotanızın {{ .UsagePercent }} kadarını kullandınız.",
     usageLabel: "Mevcut kullanım",
     limitLabel: "Aylık limit",
     resetDateLabel: "Kota sıfırlanma tarihi",
     upgradeButtonText: "Planı yükselt",
   },
   feedbackRequest: {
-    badgeText: "Geri bildirim",
     heading: "Deneyiminiz nasıldı?",
     description:
       "Merhaba {{ .UserName }}, şu ana kadarki {{ .AppName }} deneyiminiz hakkındaki görüşlerinizi duymak isteriz.",
@@ -126,7 +113,6 @@ export const trLocale: EmailLocaleDictionary = {
       "Geri bildirimleriniz ürün yol haritamızı doğrudan şekillendirmektedir. Teşekkür ederiz.",
   },
   productUpdate: {
-    badgeText: "Güncelleme",
     heading: "{{ .AppName }} {{ .Version }} ile Yenilikler",
     description:
       "Bu sürümde yayınlanan en son özellikler, iyileştirmeler ve güncellemeler:",
@@ -144,16 +130,15 @@ export const trLocale: EmailLocaleDictionary = {
       "Ödeme bilgileri güncellenmezse aboneliğiniz askıya alınabilir.",
   },
   trialEnding: {
-    badgeText: "Deneme süresi",
     heading: "Deneme süreniz doluyor",
     description:
       "{{ .AppName }} {{ .PlanName }} ücretsiz deneme süreniz {{ .DaysLeft }} gün içinde sona erecektir. Kesintisiz erişim için planınızı yükseltin.",
     daysLeftLabel: "Kalan süre",
+    daysLeftValue: "{{ .DaysLeft }} gün",
     expiryDateLabel: "Bitiş tarihi",
     buttonText: "Pro'ya Yükselt",
   },
   accountDeletion: {
-    badgeText: "Hesap bildirimi",
     heading: "Hesap silme planlandı",
     description:
       "{{ .AppName }} hesabınızı silme talebiniz alındı. Verileriniz {{ .ScheduledDate }} tarihinde kalıcı olarak silinmek üzere planlanmıştır.",
@@ -163,7 +148,6 @@ export const trLocale: EmailLocaleDictionary = {
       "Bu tarihten sonra tüm çalışma alanları, API anahtarları ve verileriniz geri döndürülemez şekilde silinecektir.",
   },
   twoFactorDisabled: {
-    badgeText: "Kritik güvenlik",
     heading: "İki faktörlü doğrulama kapatıldı",
     description:
       "{{ .AppName }} hesabınızda iki faktörlü doğrulama (2FA) devre dışı bırakıldı. Bu işlemi siz yapmadıysanız hesabınızı derhal güvene alın.",
@@ -172,7 +156,6 @@ export const trLocale: EmailLocaleDictionary = {
       "İki faktörlü doğrulamayı kapatmak hesap güvenliğinizi önemli ölçüde azaltır.",
   },
   weeklyDigest: {
-    badgeText: "Haftalık özet",
     heading: "Haftalık performans raporunuz",
     description:
       "Son 7 gün içindeki çalışma alanı aktiviteniz ve metriklerinizin özeti:",
@@ -195,6 +178,7 @@ export const trLocale: EmailLocaleDictionary = {
       "Son commit işleminiz başarıyla derlendi ve canlı ortama dağıtıldı.",
     branchLabel: "Branch",
     commitLabel: "Commit",
+    commitMessageLabel: "Mesaj",
     durationLabel: "Derleme süresi",
     buttonText: "Dağıtımı incele",
   },
@@ -209,14 +193,12 @@ export const trLocale: EmailLocaleDictionary = {
     buttonText: "Derleme loglarını incele",
   },
   commentMention: {
-    badgeText: "Mention",
     heading: "{{ .AuthorName }} sizden bahsetti",
     description:
       "{{ .AuthorName }}, {{ .TargetName }} üzerindeki bir tartışmada sizden bahsetti:",
     buttonText: "Yanıta git",
   },
   emailChange: {
-    badgeText: "E-posta güncelleme",
     heading: "Yeni e-posta adresinizi onaylayın",
     description:
       "{{ .AppName }} hesabınızın birincil e-posta adresini {{ .NewEmail }} olarak değiştirme talebi aldık.",
@@ -225,7 +207,6 @@ export const trLocale: EmailLocaleDictionary = {
       "Bu talebi siz yapmadıysanız bu e-postayı yok sayabilirsiniz.",
   },
   cartAbandonment: {
-    badgeText: "Kayıtlı sepet",
     heading: "Sepetinizde ürünler kaldı",
     description:
       "Sepetinizdeki ürünler sınırlı bir süre için adınıza ayrılmıştır. Stoklar bitmeden siparişinizi tamamlayın.",
@@ -253,7 +234,6 @@ export const trLocale: EmailLocaleDictionary = {
       "Bu bülteni Limonify Daily bültenine abone olduğunuz için almaktasınız.",
   },
   announcement: {
-    badgeText: "Duyuru",
     heading: "Önemli Güncelleme: {{ .Subject }}",
     description:
       "Merhaba {{ .UserName }}, {{ .AppName }} ile ilgili önemli bir duyurumuz bulunmaktadır:",

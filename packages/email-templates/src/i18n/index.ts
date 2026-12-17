@@ -81,12 +81,41 @@ export function getLocaleDictionary(
     : base;
 }
 
+function sessionLabels(dict: EmailLocaleDictionary) {
+  return {
+    title: dict.notification.sessionTitle,
+    device: dict.notification.deviceLabel,
+    location: dict.notification.locationLabel,
+    ipAddress: dict.notification.ipLabel,
+    timestamp: dict.notification.timeLabel,
+  };
+}
+
+/** The texts of the layout itself: its footer, and the message's language. */
+export function getLayoutPropsForLocale(locale: string = "en") {
+  const { layout } = getLocaleDictionary(locale);
+  return {
+    lang: locale.toLowerCase(),
+    supportText: layout.supportText,
+    supportLinkText: layout.contactSupport,
+    unsubscribeText: layout.unsubscribe,
+  };
+}
+
 export function getTemplatePropsForLocale(
   templateId: string,
   locale: string = "en",
 ): Record<string, any> {
-  const dict = getLocaleDictionary(locale);
+  return {
+    ...getLayoutPropsForLocale(locale),
+    ...getTemplateTexts(templateId, getLocaleDictionary(locale)),
+  };
+}
 
+function getTemplateTexts(
+  templateId: string,
+  dict: EmailLocaleDictionary,
+): Record<string, any> {
   switch (templateId) {
     case "otp":
       return {
@@ -95,7 +124,6 @@ export function getTemplatePropsForLocale(
         description: dict.otp.description,
         expirationText: dict.otp.expirationText,
         securityNotice: dict.otp.securityNotice,
-        supportText: dict.layout.supportText,
       };
     case "password-reset":
       return {
@@ -103,9 +131,7 @@ export function getTemplatePropsForLocale(
         heading: dict.passwordReset.heading,
         description: dict.passwordReset.description,
         buttonText: dict.passwordReset.buttonText,
-        securityNoticeTitle: dict.passwordReset.securityNoticeTitle,
         securityNoticeText: dict.passwordReset.securityNoticeText,
-        supportText: dict.layout.supportText,
       };
     case "welcome":
       return {
@@ -114,7 +140,6 @@ export function getTemplatePropsForLocale(
         description: dict.welcome.description,
         buttonText: dict.welcome.buttonText,
         footerText: dict.welcome.footerText,
-        supportText: dict.layout.supportText,
         steps: [
           {
             number: 1,
@@ -141,7 +166,7 @@ export function getTemplatePropsForLocale(
         badgeText: dict.notification.badgeText,
         greeting: dict.notification.greeting,
         actionText: dict.notification.actionText,
-        supportText: dict.layout.supportText,
+        sessionLabels: sessionLabels(dict),
       };
     case "payment-completed":
       return {
@@ -156,7 +181,6 @@ export function getTemplatePropsForLocale(
         taxLabel: dict.paymentCompleted.taxLabel,
         amountLabel: dict.paymentCompleted.amountLabel,
         buttonText: dict.paymentCompleted.buttonText,
-        supportText: dict.layout.supportText,
       };
     case "magic-link":
       return {
@@ -164,9 +188,7 @@ export function getTemplatePropsForLocale(
         heading: dict.magicLink.heading,
         description: dict.magicLink.description,
         buttonText: dict.magicLink.buttonText,
-        securityNoticeTitle: dict.magicLink.securityNoticeTitle,
         securityNoticeText: dict.magicLink.securityNoticeText,
-        supportText: dict.layout.supportText,
       };
     case "team-invite":
       return {
@@ -177,7 +199,6 @@ export function getTemplatePropsForLocale(
         workspaceLabel: dict.teamInvite.workspaceLabel,
         buttonText: dict.teamInvite.buttonText,
         declineText: dict.teamInvite.declineText,
-        supportText: dict.layout.supportText,
       };
     case "subscription-canceled":
       return {
@@ -188,7 +209,6 @@ export function getTemplatePropsForLocale(
         expiryLabel: dict.subscriptionCanceled.expiryLabel,
         reactivateButtonText: dict.subscriptionCanceled.reactivateButtonText,
         feedbackText: dict.subscriptionCanceled.feedbackText,
-        supportText: dict.layout.supportText,
       };
     case "api-key-created":
       return {
@@ -200,7 +220,6 @@ export function getTemplatePropsForLocale(
         createdLabel: dict.apiKeyCreated.createdLabel,
         revokeButtonText: dict.apiKeyCreated.revokeButtonText,
         securityNotice: dict.apiKeyCreated.securityNotice,
-        supportText: dict.layout.supportText,
       };
     case "usage-limit-warning":
       return {
@@ -211,7 +230,6 @@ export function getTemplatePropsForLocale(
         limitLabel: dict.usageLimitWarning.limitLabel,
         resetDateLabel: dict.usageLimitWarning.resetDateLabel,
         upgradeButtonText: dict.usageLimitWarning.upgradeButtonText,
-        supportText: dict.layout.supportText,
       };
     case "feedback-request":
       return {
@@ -220,7 +238,6 @@ export function getTemplatePropsForLocale(
         description: dict.feedbackRequest.description,
         buttonText: dict.feedbackRequest.buttonText,
         footerText: dict.feedbackRequest.footerText,
-        supportText: dict.layout.supportText,
       };
     case "product-update":
       return {
@@ -228,7 +245,6 @@ export function getTemplatePropsForLocale(
         heading: dict.productUpdate.heading,
         description: dict.productUpdate.description,
         buttonText: dict.productUpdate.buttonText,
-        supportText: dict.layout.supportText,
       };
     case "payment-failed":
       return {
@@ -239,7 +255,6 @@ export function getTemplatePropsForLocale(
         retryDateLabel: dict.paymentFailed.retryDateLabel,
         buttonText: dict.paymentFailed.buttonText,
         noticeText: dict.paymentFailed.noticeText,
-        supportText: dict.layout.supportText,
       };
     case "trial-ending":
       return {
@@ -247,9 +262,9 @@ export function getTemplatePropsForLocale(
         heading: dict.trialEnding.heading,
         description: dict.trialEnding.description,
         daysLeftLabel: dict.trialEnding.daysLeftLabel,
+        daysLeftValue: dict.trialEnding.daysLeftValue,
         expiryDateLabel: dict.trialEnding.expiryDateLabel,
         buttonText: dict.trialEnding.buttonText,
-        supportText: dict.layout.supportText,
       };
     case "account-deletion":
       return {
@@ -259,7 +274,6 @@ export function getTemplatePropsForLocale(
         scheduledDateLabel: dict.accountDeletion.scheduledDateLabel,
         cancelButtonText: dict.accountDeletion.cancelButtonText,
         warningText: dict.accountDeletion.warningText,
-        supportText: dict.layout.supportText,
       };
     case "two-factor-disabled":
       return {
@@ -267,8 +281,8 @@ export function getTemplatePropsForLocale(
         heading: dict.twoFactorDisabled.heading,
         description: dict.twoFactorDisabled.description,
         actionText: dict.twoFactorDisabled.actionText,
+        sessionLabels: sessionLabels(dict),
         securityWarning: dict.twoFactorDisabled.securityWarning,
-        supportText: dict.layout.supportText,
       };
     case "weekly-digest":
       return {
@@ -276,7 +290,6 @@ export function getTemplatePropsForLocale(
         heading: dict.weeklyDigest.heading,
         description: dict.weeklyDigest.description,
         buttonText: dict.weeklyDigest.buttonText,
-        supportText: dict.layout.supportText,
       };
     case "order-shipped":
       return {
@@ -287,7 +300,6 @@ export function getTemplatePropsForLocale(
         carrierLabel: dict.orderShipped.carrierLabel,
         estDeliveryLabel: dict.orderShipped.estDeliveryLabel,
         buttonText: dict.orderShipped.buttonText,
-        supportText: dict.layout.supportText,
       };
     case "deploy-succeeded":
       return {
@@ -296,9 +308,9 @@ export function getTemplatePropsForLocale(
         description: dict.deploySucceeded.description,
         branchLabel: dict.deploySucceeded.branchLabel,
         commitLabel: dict.deploySucceeded.commitLabel,
+        commitMessageLabel: dict.deploySucceeded.commitMessageLabel,
         durationLabel: dict.deploySucceeded.durationLabel,
         buttonText: dict.deploySucceeded.buttonText,
-        supportText: dict.layout.supportText,
       };
     case "deploy-failed":
       return {
@@ -309,7 +321,6 @@ export function getTemplatePropsForLocale(
         commitLabel: dict.deployFailed.commitLabel,
         errorLabel: dict.deployFailed.errorLabel,
         buttonText: dict.deployFailed.buttonText,
-        supportText: dict.layout.supportText,
       };
     case "comment-mention":
       return {
@@ -317,7 +328,6 @@ export function getTemplatePropsForLocale(
         heading: dict.commentMention.heading,
         description: dict.commentMention.description,
         buttonText: dict.commentMention.buttonText,
-        supportText: dict.layout.supportText,
       };
     case "email-change":
       return {
@@ -326,7 +336,6 @@ export function getTemplatePropsForLocale(
         description: dict.emailChange.description,
         buttonText: dict.emailChange.buttonText,
         securityNotice: dict.emailChange.securityNotice,
-        supportText: dict.layout.supportText,
       };
     case "cart-abandonment":
       return {
@@ -335,7 +344,6 @@ export function getTemplatePropsForLocale(
         description: dict.cartAbandonment.description,
         totalLabel: dict.cartAbandonment.totalLabel,
         buttonText: dict.cartAbandonment.buttonText,
-        supportText: dict.layout.supportText,
       };
     case "incident-report":
       return {
@@ -345,7 +353,6 @@ export function getTemplatePropsForLocale(
         statusLabel: dict.incidentReport.statusLabel,
         affectedLabel: dict.incidentReport.affectedLabel,
         buttonText: dict.incidentReport.buttonText,
-        supportText: dict.layout.supportText,
       };
     case "daily-newsletter":
       return {
@@ -356,7 +363,6 @@ export function getTemplatePropsForLocale(
         readMoreText: dict.dailyNewsletter.readMoreText,
         curatedLabel: dict.dailyNewsletter.curatedLabel,
         footerNote: dict.dailyNewsletter.footerNote,
-        supportText: dict.layout.supportText,
       };
     case "announcement":
       return {
@@ -364,7 +370,6 @@ export function getTemplatePropsForLocale(
         heading: dict.announcement.heading,
         description: dict.announcement.description,
         buttonText: dict.announcement.buttonText,
-        supportText: dict.layout.supportText,
       };
     default:
       return {};

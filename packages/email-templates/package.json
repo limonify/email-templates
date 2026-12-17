@@ -30,7 +30,7 @@
   ],
   "scripts": {
     "dev": "bun run src/cli.ts",
-    "build": "bun build src/cli.ts --outfile dist/cli.js --target node && bun build src/index.ts --outfile dist/index.js --target node && bun build src/web.ts --outfile dist/web.js --target browser --external react --external react-dom --external @react-email/components --external @react-email/render",
+    "build": "bun build src/cli.ts --outfile dist/cli.js --target node --packages external && bun build src/index.ts --outfile dist/index.js --target node --packages external && bun build src/web.ts --outfile dist/web.js --target browser --packages external",
     "preview": "bun run src/preview/server.ts",
     "start": "bun run src/cli.ts",
     "test": "bun test",

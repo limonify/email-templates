@@ -1,22 +1,23 @@
 import * as React from "react";
-import { Heading, Text } from "@react-email/components";
 import {
   EmailLayout,
+  EmailIntro,
   type EmailLayoutProps,
 } from "../components/email-layout.js";
 import { EmailButton } from "../components/button.js";
-import { EmailBadge } from "../components/badge.js";
-import { InfoCard } from "../components/info-card.js";
 import {
   DeviceSessionCard,
+  type DeviceSessionLabels,
   type DeviceSessionProps,
 } from "../components/device-session-card.js";
+import { EmailText } from "../components/typography.js";
 import type { EmailTheme } from "../theme/types.js";
 
 export interface NotificationEmailProps extends Partial<
   Omit<EmailLayoutProps, "children" | "theme">
 > {
   theme: EmailTheme;
+  sessionLabels?: DeviceSessionLabels;
   heading?: string;
   greeting?: string;
   userName?: string;
@@ -24,12 +25,12 @@ export interface NotificationEmailProps extends Partial<
   message?: string;
   actionUrl?: string;
   actionText?: string;
-  sessionDetails?: DeviceSessionProps;
+  sessionDetails?: Omit<DeviceSessionProps, "theme">;
 }
 
 export const NotificationEmail: React.FC<NotificationEmailProps> = ({
   appName = "{{ .AppName }}",
-  badgeText = "Security notice",
+  badgeText,
   userName = "{{ .UserName }}",
   title = "{{ .Title }}",
   message = "{{ .Message }}",
@@ -38,41 +39,36 @@ export const NotificationEmail: React.FC<NotificationEmailProps> = ({
   sessionDetails,
   heading,
   greeting,
+  sessionLabels,
   theme,
   ...layoutProps
 }) => {
   const resolvedHeading = heading || title;
+  const resolvedGreeting = greeting ?? `Hi ${userName},`;
 
   return (
     <EmailLayout
-      previewText={title}
+      previewText={message}
       appName={appName}
       theme={theme}
       {...layoutProps}
     >
-      <EmailBadge variant="warning" dot={true} theme={theme}>
-        {badgeText}
-      </EmailBadge>
-
-      <Heading
-        style={{
-          fontSize: "18px",
-          fontWeight: "600",
-          color: theme.foreground,
-          margin: "0 0 8px",
-          letterSpacing: "-0.025em",
-          fontFamily: theme.fontFamily,
-        }}
+      <EmailIntro
+        badgeText={badgeText}
+        badgeVariant="warning"
+        heading={resolvedHeading}
+        theme={theme}
       >
-        {resolvedHeading}
-      </Heading>
-
-      <InfoCard theme={theme}>{message}</InfoCard>
-
+        {resolvedGreeting}
+      </EmailIntro>
+      <EmailText theme={theme}>{message}</EmailText>
       {sessionDetails ? (
-        <DeviceSessionCard {...sessionDetails} theme={theme} />
+        <DeviceSessionCard
+          labels={sessionLabels}
+          {...sessionDetails}
+          theme={theme}
+        />
       ) : null}
-
       {actionUrl ? (
         <EmailButton href={actionUrl} theme={theme}>
           {actionText}

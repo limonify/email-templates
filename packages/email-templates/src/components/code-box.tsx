@@ -1,38 +1,56 @@
 import * as React from "react";
-import { Text } from "@react-email/components";
+import { monoFont, paint, radius } from "../theme/tokens.js";
 import type { EmailTheme } from "../theme/types.js";
 
 export interface CodeBoxProps {
   code: string;
+  /** `value` is one thing to copy, `log` lines of output. */
+  variant?: "value" | "log";
+  tone?: "neutral" | "error";
+  margin?: string;
   theme: EmailTheme;
 }
 
-export const CodeBox: React.FC<CodeBoxProps> = ({ code, theme }) => {
+export const CodeBox: React.FC<CodeBoxProps> = ({
+  code,
+  variant = "value",
+  tone = "neutral",
+  margin = "20px 0",
+  theme,
+}) => {
+  const log = variant === "log";
   return (
     <div
-      style={{
-        backgroundColor: theme.muted,
-        borderRadius: theme.radius,
-        border: `1px solid ${theme.surfaceBorder}`,
-        padding: "20px 24px",
-        margin: "28px 0",
-        textAlign: "center",
-        boxShadow: "inset 0 2px 6px rgba(0, 0, 0, 0.08)",
-      }}
+      {...paint(
+        theme,
+        tone === "error"
+          ? { bg: "error-subtle", fg: "error-text", bd: "error-soft" }
+          : { bg: "surface", fg: "intense", bd: "border" },
+        {
+          borderWidth: "1px",
+          borderStyle: "solid",
+          borderRadius: radius(theme, log ? "sm" : "lg"),
+          padding: log ? "12px 14px" : "16px 18px",
+          margin,
+          textAlign: log ? "left" : "center",
+          fontFamily: monoFont(theme),
+          fontSize: log ? "12px" : "18px",
+          lineHeight: log ? "18px" : "28px",
+          fontWeight: log ? 400 : 600,
+          letterSpacing: log ? undefined : "1px",
+          // `pretty` output would indent lines kept by `pre-wrap`, so a log's
+          // line breaks are elements instead.
+        },
+      )}
     >
-      <Text
-        style={{
-          fontSize: "32px",
-          fontWeight: "800",
-          letterSpacing: "8px",
-          color: theme.accent,
-          margin: 0,
-          fontFamily:
-            "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-        }}
-      >
-        {code}
-      </Text>
+      {log
+        ? code.split("\n").map((line, index) => (
+            <React.Fragment key={index}>
+              {index ? <br /> : null}
+              {line.replace(/^ +/, (indent) => " ".repeat(indent.length))}
+            </React.Fragment>
+          ))
+        : code}
     </div>
   );
 };

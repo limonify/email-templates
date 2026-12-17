@@ -1,8 +1,15 @@
 import * as React from "react";
+import { monoFont, paint, radius } from "../theme/tokens.js";
 import type { EmailTheme } from "../theme/types.js";
 
 export interface OTPFieldProps {
   code: string;
+  /**
+   * `single` keeps the code in one piece, so it can be selected, copied and
+   * recognised by the phone's autofill. `slots` draws a box for each digit,
+   * as the app's own field does; a copied code then carries gaps.
+   */
+  variant?: "single" | "slots";
   slotWidth?: string | number;
   slotHeight?: string | number;
   digitSize?: string;
@@ -11,66 +18,60 @@ export interface OTPFieldProps {
   theme: EmailTheme;
 }
 
+const toLength = (value: string | number) =>
+  typeof value === "number" ? `${value}px` : value;
+
 export const OTPField: React.FC<OTPFieldProps> = ({
   code,
-  slotWidth = "42px",
-  slotHeight = "46px",
-  digitSize = "20px",
-  slotSpacing = "6px",
-  slotRadius = "8px",
+  variant = "single",
+  slotWidth = "48px",
+  slotHeight = "48px",
+  digitSize,
+  slotSpacing = "4px",
+  slotRadius,
   theme,
 }) => {
-  const cleanCode = code.replace(/\s+/g, "");
-  const isDigits = /^\d{6}$/.test(cleanCode);
+  const digits = code.replace(/\s+/g, "");
 
-  const resolvedSlotWidth =
-    typeof slotWidth === "number" ? `${slotWidth}px` : slotWidth;
-  const resolvedSlotHeight =
-    typeof slotHeight === "number" ? `${slotHeight}px` : slotHeight;
-  const resolvedSpacing =
-    typeof slotSpacing === "number" ? `${slotSpacing}px` : slotSpacing;
-
-  if (isDigits) {
-    const digits = cleanCode.split("");
+  // A backend placeholder has no digits to put in boxes yet.
+  if (variant === "slots" && /^\w{4,8}$/.test(digits)) {
     return (
       <table
+        role="presentation"
         style={{
           margin: "20px 0",
-          borderSpacing: resolvedSpacing,
+          // The spacing also runs around the row; take it back on the left.
+          marginLeft: `-${toLength(slotSpacing)}`,
+          borderSpacing: toLength(slotSpacing),
           borderCollapse: "separate",
         }}
       >
         <tbody>
           <tr>
-            {digits.map((digit, idx) => (
+            {digits.split("").map((digit, index) => (
               <td
-                key={idx}
-                // Six 42px slots plus spacing need ~294px; the media query in
-                // EmailLayout shrinks them so they still fit a 320px screen.
-                className="lm-otp-slot"
-                style={{
-                  width: resolvedSlotWidth,
-                  height: resolvedSlotHeight,
-                  textAlign: "center",
-                  verticalAlign: "middle",
-                  backgroundColor: theme.surface,
-                  borderRadius: slotRadius,
-                  border: `1px solid ${theme.surfaceBorder}`,
-                }}
+                key={index}
+                align="center"
+                {...paint(
+                  theme,
+                  { bg: "card", fg: "intense", bd: "border" },
+                  {
+                    width: toLength(slotWidth),
+                    height: toLength(slotHeight),
+                    textAlign: "center",
+                    verticalAlign: "middle",
+                    borderWidth: "1px",
+                    borderStyle: "solid",
+                    borderRadius: slotRadius || radius(theme, "lg"),
+                    fontSize: digitSize || "20px",
+                    fontWeight: 600,
+                    fontFamily: monoFont(theme),
+                  },
+                  // Six slots are wider than a small phone (EmailLayout).
+                  "lm-otp-slot",
+                )}
               >
-                <span
-                  className="lm-otp-digit"
-                  style={{
-                    fontSize: digitSize,
-                    fontWeight: "600",
-                    color: theme.foreground,
-                    fontFamily:
-                      "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-                    letterSpacing: "-0.02em",
-                  }}
-                >
-                  {digit}
-                </span>
+                {digit}
               </td>
             ))}
           </tr>
@@ -79,37 +80,29 @@ export const OTPField: React.FC<OTPFieldProps> = ({
     );
   }
 
-  // Dynamic template variable {{ .Code }}
   return (
     <div
-      className="lm-wrap"
-      style={{
-        backgroundColor: theme.surface,
-        borderRadius: slotRadius,
-        border: `1px solid ${theme.surfaceBorder}`,
-        padding: "14px 20px",
-        margin: "20px 0",
-        textAlign: "left",
-        display: "inline-block",
-        // A template variable such as `{{ .Code }}` is wider than a six-digit
-        // code and has no break opportunity of its own.
-        maxWidth: "100%",
-        overflowWrap: "anywhere",
-        wordBreak: "break-word",
-      }}
+      {...paint(
+        theme,
+        { bg: "surface", fg: "intense", bd: "border" },
+        {
+          borderWidth: "1px",
+          borderStyle: "solid",
+          borderRadius: slotRadius || radius(theme, "xl"),
+          // The last letter's spacing would push the code off centre.
+          padding: "20px 12px 20px 20px",
+          margin: "20px 0",
+          textAlign: "center",
+          fontSize: digitSize || "32px",
+          lineHeight: "40px",
+          fontWeight: 600,
+          letterSpacing: "8px",
+          fontFamily: monoFont(theme),
+        },
+        "lm-code",
+      )}
     >
-      <span
-        style={{
-          fontSize: "24px",
-          fontWeight: "600",
-          letterSpacing: "6px",
-          color: theme.foreground,
-          fontFamily:
-            "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-        }}
-      >
-        {code}
-      </span>
+      {code}
     </div>
   );
 };

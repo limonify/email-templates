@@ -35,7 +35,7 @@ export function createStarterConfigFile(
 ): void {
   const starterConfig: LimonifyEmailConfig = {
     themeCssPath: "./src/styles.css",
-    mode: "dark",
+    mode: "auto",
     engine: "go",
     locales: ["en", "tr"],
     outputDir: "./templates/emails",
@@ -43,25 +43,21 @@ export function createStarterConfigFile(
       // No `radius` here on purpose: it would override --radius from
       // themeCssPath and pull the card off the design system's scale.
       cardStyle: "double-frame",
-      containerWidth: "520px",
-      headingSize: "18px",
-      headingWeight: "600",
-      bodySize: "13px",
-      bodyLineHeight: "20px",
+      containerWidth: "560px",
     },
     branding: {
       appName: "{{ .AppName }}",
       logoUrl:
         "https://raw.githubusercontent.com/limonify/email-templates/main/.github/assets/logo.png",
-      logoWidth: 26,
-      logoHeight: 26,
-      logoRadius: "6px",
-      brandNameSize: "14px",
+      logoWidth: 28,
+      logoHeight: 28,
+      logoRadius: "8px",
+      brandNameSize: "16px",
       brandNameWeight: "600",
       showBrandName: true,
       supportUrl: "https://example.com/support",
       supportText: "Have questions?",
-      copyrightText: "© 2026 Limonify. All rights reserved.",
+      copyrightText: "© 2026 Limonify",
       socialLinks: [
         { platform: "github", url: "https://github.com/limonify" },
         { platform: "twitter", url: "https://twitter.com/limonify" },

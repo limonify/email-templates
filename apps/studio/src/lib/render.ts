@@ -1,22 +1,20 @@
 import {
-  defaultLimonifyDarkTheme,
-  defaultLimonifyLightTheme,
+  defaultThemeFor,
+  type EmailColorMode,
   type EmailTheme,
 } from "@limonify/email-templates/web";
 
-export type ColorMode = "dark" | "light";
+export type ColorMode = EmailColorMode;
 export type CardStyle = "double-frame" | "single" | "minimal";
 export type Viewport = "desktop" | "mobile";
 
 export const VIEWPORT_WIDTH: Record<Viewport, number> = {
-  desktop: 520,
+  desktop: 600,
   mobile: 375,
 };
 
 export function baseTheme(mode: ColorMode): EmailTheme {
-  return mode === "light"
-    ? defaultLimonifyLightTheme
-    : defaultLimonifyDarkTheme;
+  return defaultThemeFor(mode);
 }
 
 export async function copyToClipboard(text: string): Promise<void> {

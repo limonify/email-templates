@@ -1,6 +1,7 @@
 import * as React from "react";
-import { Text } from "@react-email/components";
+import { paint } from "../theme/tokens.js";
 import type { EmailTheme } from "../theme/types.js";
+import { EmailText } from "./typography.js";
 
 export interface StepItem {
   number: number | string;
@@ -14,85 +15,59 @@ export interface StepsListProps {
   theme: EmailTheme;
 }
 
-export const StepsList: React.FC<StepsListProps> = ({ steps, theme }) => {
-  const isDark =
-    theme.background === "#0a0a0a" || theme.background.startsWith("#0");
-
-  return (
-    <table
-      style={{
-        width: "100%",
-        borderCollapse: "collapse",
-        margin: "18px 0",
-        fontFamily: theme.fontFamily,
-      }}
-    >
-      <tbody>
-        {steps.map((step, idx) => (
-          <tr key={idx}>
-            <td
-              style={{
-                width: "32px",
-                verticalAlign: "top",
-                paddingBottom: "14px",
-              }}
-            >
-              <div
-                style={{
-                  width: "22px",
-                  height: "22px",
-                  lineHeight: "22px",
+/** A checklist, its marks as in the UI's `Steps`. */
+export const StepsList: React.FC<StepsListProps> = ({ steps, theme }) => (
+  <table
+    role="presentation"
+    width="100%"
+    cellPadding={0}
+    cellSpacing={0}
+    style={{ width: "100%", borderCollapse: "collapse", margin: "20px 0 8px" }}
+  >
+    <tbody>
+      {steps.map((step, index) => (
+        <tr key={index}>
+          <td
+            width="28"
+            style={{
+              width: "28px",
+              verticalAlign: "top",
+              padding: "0 14px 16px 0",
+            }}
+          >
+            <div
+              {...paint(
+                theme,
+                step.completed
+                  ? { bg: "primary", fg: "primary-fg", bd: "primary" }
+                  : { bg: "card", fg: "muted-fg", bd: "border" },
+                {
+                  width: "26px",
+                  height: "26px",
+                  lineHeight: "26px",
+                  borderWidth: "1px",
+                  borderStyle: "solid",
                   borderRadius: "50%",
-                  backgroundColor: step.completed
-                    ? isDark
-                      ? "#262626"
-                      : "#e4e4e7"
-                    : "transparent",
-                  color: step.completed
-                    ? theme.foreground
-                    : theme.mutedForeground,
                   textAlign: "center",
-                  fontWeight: "600",
-                  fontSize: "11px",
-                  border: `1px solid ${theme.surfaceBorder}`,
-                }}
-              >
-                {step.completed ? "✓" : step.number}
-              </div>
-            </td>
-            <td
-              style={{
-                verticalAlign: "top",
-                paddingLeft: "6px",
-                paddingBottom: "14px",
-              }}
-            >
-              <Text
-                style={{
-                  fontSize: "13px",
-                  fontWeight: "500",
-                  color: theme.foreground,
-                  margin: "0 0 2px",
-                  fontFamily: theme.fontFamily,
-                }}
-              >
-                {step.title}
-              </Text>
-              <Text
-                style={{
                   fontSize: "12px",
-                  color: theme.mutedForeground,
-                  lineHeight: "18px",
-                  margin: 0,
+                  fontWeight: 600,
                   fontFamily: theme.fontFamily,
-                }}
-              >
-                {step.description}
-              </Text>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-};
+                },
+              )}
+            >
+              {step.completed ? "✓" : step.number}
+            </div>
+          </td>
+          <td style={{ verticalAlign: "top", padding: "3px 0 16px" }}>
+            <EmailText size="sm" tone="strong" weight="600" theme={theme}>
+              {step.title}
+            </EmailText>
+            <EmailText size="sm" margin="2px 0 0" theme={theme}>
+              {step.description}
+            </EmailText>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+);

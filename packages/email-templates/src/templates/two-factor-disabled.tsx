@@ -1,39 +1,41 @@
 import * as React from "react";
-import { Heading, Text } from "@react-email/components";
 import {
   EmailLayout,
+  EmailIntro,
   type EmailLayoutProps,
 } from "../components/email-layout.js";
 import { EmailButton } from "../components/button.js";
-import { EmailBadge } from "../components/badge.js";
+import { InfoCard } from "../components/info-card.js";
 import {
   DeviceSessionCard,
+  type DeviceSessionLabels,
   type DeviceSessionProps,
 } from "../components/device-session-card.js";
-import { InfoCard } from "../components/info-card.js";
 import type { EmailTheme } from "../theme/types.js";
 
 export interface TwoFactorDisabledEmailProps extends Partial<
   Omit<EmailLayoutProps, "children" | "theme">
 > {
   theme: EmailTheme;
+  sessionLabels?: DeviceSessionLabels;
   heading?: string;
   description?: string;
   secureAccountUrl?: string;
   actionText?: string;
   securityWarning?: string;
-  sessionDetails?: DeviceSessionProps;
+  sessionDetails?: Omit<DeviceSessionProps, "theme">;
 }
 
 export const TwoFactorDisabledEmail: React.FC<TwoFactorDisabledEmailProps> = ({
   appName = "{{ .AppName }}",
-  badgeText = "Critical security",
+  badgeText,
   heading = "Two-factor authentication disabled",
   description,
   secureAccountUrl = "{{ .SecureAccountURL }}",
   actionText = "Secure account & re-enable 2FA",
   securityWarning,
   sessionDetails,
+  sessionLabels,
   theme,
   ...layoutProps
 }) => {
@@ -46,51 +48,27 @@ export const TwoFactorDisabledEmail: React.FC<TwoFactorDisabledEmailProps> = ({
 
   return (
     <EmailLayout
-      previewText={`Security alert: 2FA disabled on ${appName}`}
+      previewText={resolvedDescription}
       appName={appName}
       theme={theme}
       {...layoutProps}
     >
-      <EmailBadge variant="error" dot={true} theme={theme}>
-        {badgeText}
-      </EmailBadge>
-
-      <Heading
-        style={{
-          fontSize: "18px",
-          fontWeight: "600",
-          color: theme.foreground,
-          margin: "0 0 8px",
-          letterSpacing: "-0.025em",
-          fontFamily: theme.fontFamily,
-        }}
-      >
-        {heading}
-      </Heading>
-
-      <Text
-        style={{
-          fontSize: "13px",
-          color: theme.mutedForeground,
-          lineHeight: "20px",
-          margin: "0 0 16px",
-          fontFamily: theme.fontFamily,
-        }}
-      >
+      <EmailIntro badgeText={badgeText} heading={heading} theme={theme}>
         {resolvedDescription}
-      </Text>
-
+      </EmailIntro>
       {sessionDetails ? (
-        <DeviceSessionCard {...sessionDetails} theme={theme} />
+        <DeviceSessionCard
+          labels={sessionLabels}
+          {...sessionDetails}
+          theme={theme}
+        />
       ) : null}
-
+      <InfoCard tone="error" theme={theme}>
+        {resolvedWarning}
+      </InfoCard>
       <EmailButton href={secureAccountUrl} theme={theme}>
         {actionText}
       </EmailButton>
-
-      <InfoCard title="Security recommendation" theme={theme}>
-        {resolvedWarning}
-      </InfoCard>
     </EmailLayout>
   );
 };

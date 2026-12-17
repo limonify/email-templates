@@ -1,4 +1,4 @@
-import type { EmailTheme } from "./types.js";
+import type { EmailColorMode, EmailTheme } from "./types.js";
 
 /**
  * Default themes are the resolved limonify palette, produced by the same
@@ -33,6 +33,50 @@ export const defaultLimonifyDarkTheme: EmailTheme = {
   primary: "#ffffff",
   primaryForeground: "#171717",
   background: "#0a0a0a",
+  frame: "#141416",
+  surfaceSubtle: "#121212",
+  surfaceStrong: "#262626",
+  borderMuted: "#171717",
+  bodyForeground: "#d4d4d4",
+  primarySubtle: "#171717",
+  primarySoft: "#262626",
+  tones: {
+    secondary: {
+      subtle: "#171123",
+      soft: "#24183b",
+      fill: "#c4b4ff",
+      fillForeground: "#0a0a0a",
+      text: "#a684ff",
+    },
+    success: {
+      subtle: "#091c16",
+      soft: "#082e21",
+      fill: "#5ee9b5",
+      fillForeground: "#030712",
+      text: "#00d492",
+    },
+    warning: {
+      subtle: "#231409",
+      soft: "#3b1d08",
+      fill: "#ffb86a",
+      fillForeground: "#030712",
+      text: "#ff8904",
+    },
+    error: {
+      subtle: "#220d0e",
+      soft: "#3a1113",
+      fill: "#ffa2a2",
+      fillForeground: "#030712",
+      text: "#ff6467",
+    },
+    info: {
+      subtle: "#091a21",
+      soft: "#082939",
+      fill: "#74d4ff",
+      fillForeground: "#030712",
+      text: "#00bcff",
+    },
+  },
   surface: "#171717",
   surfaceBorder: "#262626",
   foreground: "#ffffff",
@@ -51,6 +95,50 @@ export const defaultLimonifyLightTheme: EmailTheme = {
   primary: "#171717",
   primaryForeground: "#ffffff",
   background: "#ffffff",
+  frame: "#f8f8fa",
+  surfaceSubtle: "#fafafa",
+  surfaceStrong: "#e5e5e5",
+  borderMuted: "#f5f5f5",
+  bodyForeground: "#525252",
+  primarySubtle: "#f5f5f5",
+  primarySoft: "#e5e5e5",
+  tones: {
+    secondary: {
+      subtle: "#f4eeff",
+      soft: "#e8dcff",
+      fill: "#ddd6ff",
+      fillForeground: "#0a0a0a",
+      text: "#7f22fe",
+    },
+    success: {
+      subtle: "#e6f8f2",
+      soft: "#ccf2e5",
+      fill: "#a4f4cf",
+      fillForeground: "#030712",
+      text: "#009966",
+    },
+    warning: {
+      subtle: "#fff0e6",
+      soft: "#ffe1cc",
+      fill: "#ffd6a7",
+      fillForeground: "#030712",
+      text: "#f54900",
+    },
+    error: {
+      subtle: "#ffeaeb",
+      soft: "#fed5d7",
+      fill: "#ffc9c9",
+      fillForeground: "#030712",
+      text: "#e7000b",
+    },
+    info: {
+      subtle: "#e6f6fe",
+      soft: "#ccedfd",
+      fill: "#b8e6fe",
+      fillForeground: "#030712",
+      text: "#0084d1",
+    },
+  },
   surface: "#f5f5f5",
   surfaceBorder: "#e5e5e5",
   foreground: "#171717",
@@ -63,3 +151,16 @@ export const defaultLimonifyLightTheme: EmailTheme = {
     "ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'",
   cardStyle: "double-frame",
 };
+
+/** Light, and dark for readers whose mail client is dark. */
+export const defaultLimonifyAutoTheme: EmailTheme = {
+  ...defaultLimonifyLightTheme,
+  dark: defaultLimonifyDarkTheme,
+};
+
+export function defaultThemeFor(mode: EmailColorMode): EmailTheme {
+  if (mode === "auto") return defaultLimonifyAutoTheme;
+  return mode === "light"
+    ? defaultLimonifyLightTheme
+    : defaultLimonifyDarkTheme;
+}

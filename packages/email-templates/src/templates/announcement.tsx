@@ -1,12 +1,12 @@
 import * as React from "react";
-import { Heading, Text } from "@react-email/components";
 import {
   EmailLayout,
+  EmailIntro,
   type EmailLayoutProps,
 } from "../components/email-layout.js";
 import { EmailButton } from "../components/button.js";
-import { EmailBadge } from "../components/badge.js";
 import { InfoCard } from "../components/info-card.js";
+import { EmailText } from "../components/typography.js";
 import type { EmailTheme } from "../theme/types.js";
 
 export interface AnnouncementEmailProps extends Partial<
@@ -26,7 +26,7 @@ export interface AnnouncementEmailProps extends Partial<
 
 export const AnnouncementEmail: React.FC<AnnouncementEmailProps> = ({
   appName = "{{ .AppName }}",
-  badgeText = "Announcement",
+  badgeText,
   subject = "{{ .Subject }}",
   userName = "{{ .UserName }}",
   message = "We are introducing significant upgrades to our infrastructure, offering 2x faster load times and enhanced enterprise security protocols.",
@@ -46,58 +46,20 @@ export const AnnouncementEmail: React.FC<AnnouncementEmailProps> = ({
 
   return (
     <EmailLayout
-      previewText={resolvedHeading}
+      previewText={resolvedDescription}
       appName={appName}
       theme={theme}
       {...layoutProps}
     >
-      <EmailBadge variant="neutral" theme={theme}>
-        {badgeText}
-      </EmailBadge>
-
-      <Heading
-        style={{
-          fontSize: "18px",
-          fontWeight: "600",
-          color: theme.foreground,
-          margin: "0 0 8px",
-          letterSpacing: "-0.025em",
-          fontFamily: theme.fontFamily,
-        }}
-      >
-        {resolvedHeading}
-      </Heading>
-
-      <Text
-        style={{
-          fontSize: "13px",
-          color: theme.mutedForeground,
-          lineHeight: "20px",
-          margin: "0 0 16px",
-          fontFamily: theme.fontFamily,
-        }}
-      >
+      <EmailIntro badgeText={badgeText} heading={resolvedHeading} theme={theme}>
         {resolvedDescription}
-      </Text>
-
-      <Text
-        style={{
-          fontSize: "13px",
-          color: theme.foreground,
-          lineHeight: "22px",
-          margin: "0 0 16px",
-          fontFamily: theme.fontFamily,
-        }}
-      >
-        {message}
-      </Text>
-
+      </EmailIntro>
+      <EmailText theme={theme}>{message}</EmailText>
       {noticeText ? (
         <InfoCard title={noticeTitle} theme={theme}>
           {noticeText}
         </InfoCard>
       ) : null}
-
       {actionUrl ? (
         <EmailButton href={actionUrl} theme={theme}>
           {buttonText}

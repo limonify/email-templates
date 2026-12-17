@@ -1,5 +1,10 @@
 import { colord } from "colord";
-import type { EmailTheme } from "./types.js";
+import type {
+  ColorTone,
+  EmailColorMode,
+  EmailTheme,
+  ToneColors,
+} from "./types.js";
 import {
   defaultLimonifyDarkTheme,
   defaultLimonifyLightTheme,
@@ -36,29 +41,55 @@ export function oklchToHex(l: number, c: number, h: number): string {
   return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${bVal.toString(16).padStart(2, "0")}`;
 }
 
-export function parseCssColorToHex(str: string): string | null {
+/** Reads `10%` or `0.1`; a colour without an alpha is opaque. */
+function parseAlpha(value: string | undefined): number {
+  if (!value) return 1;
+  const amount = Number.parseFloat(value);
+  if (!Number.isFinite(amount)) return 1;
+  return Math.max(0, Math.min(1, value.endsWith("%") ? amount / 100 : amount));
+}
+
+/**
+ * Any CSS colour as an opaque hex. Mail clients are unreliable with alpha, so
+ * a translucent colour is laid over `backdrop` - the surface it sits on -
+ * rather than losing its alpha and turning solid.
+ */
+export function parseCssColorToHex(
+  str: string,
+  backdrop = "#ffffff",
+): string | null {
   if (!str) return null;
   const cleaned = str.replace(/var\([^)]+\)/g, "").trim() || str;
 
-  // 1. Try OKLCH format: oklch(43.9% 0 0) or oklch(0.439 0.02 250 / 10%)
   const oklchMatch = cleaned.match(
-    /oklch\(\s*([\d.]+)%?\s+([\d.]+)%?\s+([\d.]+)%?(?:\s*\/\s*[\d.]+%?)?\s*\)/i,
+    /oklch\(\s*([\d.]+)(%?)\s+([\d.]+)%?\s+([\d.]+|none)(?:deg)?(?:\s*\/\s*([\d.]+%?))?\s*\)/i,
   );
   if (oklchMatch) {
-    let l = parseFloat(oklchMatch[1]);
-    if (l > 1) l = l / 100;
-    const c = parseFloat(oklchMatch[2]);
-    const h = parseFloat(oklchMatch[3]) || 0;
-    return oklchToHex(l, c, h);
+    const lightness = parseFloat(oklchMatch[1]!);
+    const hex = oklchToHex(
+      oklchMatch[2] || lightness > 1 ? lightness / 100 : lightness,
+      parseFloat(oklchMatch[3]!),
+      parseFloat(oklchMatch[4]!) || 0,
+    );
+    return flatten(hex, parseAlpha(oklchMatch[5]), backdrop);
   }
 
-  // 2. Try Standard colord (HEX, RGB, HSL, Named colors)
   const color = colord(cleaned);
-  if (color.isValid()) {
-    return color.toHex();
-  }
+  if (!color.isValid()) return null;
+  return flatten(color.alpha(1).toHex(), color.alpha(), backdrop);
+}
 
-  return null;
+function flatten(hex: string, alpha: number, backdrop: string): string {
+  if (alpha >= 1) return hex;
+  const top = colord(hex).toRgb();
+  const under = colord(backdrop).toRgb();
+  const channel = (a: number, b: number) =>
+    Math.round(a * alpha + b * (1 - alpha));
+  return colord({
+    r: channel(top.r, under.r),
+    g: channel(top.g, under.g),
+    b: channel(top.b, under.b),
+  }).toHex();
 }
 
 /** @internal - shared with `parser-node.ts`. */
@@ -137,8 +168,14 @@ function toEmailLength(value: string, fallbackValue: string): string {
 
 export function parseCssTheme(
   cssContent: string,
-  mode: "light" | "dark" = "dark",
+  mode: EmailColorMode = "dark",
 ): EmailTheme {
+  if (mode === "auto") {
+    return {
+      ...parseCssTheme(cssContent, "light"),
+      dark: parseCssTheme(cssContent, "dark"),
+    };
+  }
   const fallback =
     mode === "dark" ? defaultLimonifyDarkTheme : defaultLimonifyLightTheme;
 
@@ -160,19 +197,60 @@ export function parseCssTheme(
     }
   }
 
-  // Helper to resolve CSS variables into valid HEX
-  const toHex = (keys: string[], defaultHex: string): string => {
-    for (const key of keys) {
-      const val = vars.get(key);
-      if (val) {
-        const hex = parseCssColorToHex(val);
-        if (hex) return hex;
-      }
-    }
-    return defaultHex;
+  // `--primary: var(--violet-500)` reads as the colour it points at.
+  const read = (key: string, depth = 0): string | undefined => {
+    const value = vars.get(key);
+    const reference = value?.match(/^var\(\s*--([\w-]+)\s*(?:,\s*(.+))?\)$/);
+    if (!reference || depth > 8) return value;
+    return read(reference[1]!, depth + 1) ?? reference[2];
   };
 
-  const radius = vars.get("radius") || vars.get("border-radius");
+  const find = (keys: string[], backdrop?: string): string | undefined => {
+    for (const key of keys) {
+      const value = read(key);
+      const hex = value && parseCssColorToHex(value, backdrop);
+      if (hex) return hex;
+    }
+    return undefined;
+  };
+  const toHex = (
+    keys: string[],
+    defaultHex: string,
+    backdrop?: string,
+  ): string => find(keys, backdrop) ?? defaultHex;
+
+  const background = toHex(
+    ["background", "bg", "background-subtle"],
+    fallback.background,
+  );
+  const canvas = find(["canvas"]);
+
+  const tones: Partial<Record<ColorTone, ToneColors>> = {};
+  for (const tone of [
+    "secondary",
+    "success",
+    "warning",
+    "error",
+    "info",
+  ] as const) {
+    const base = fallback.tones?.[tone] as ToneColors;
+    tones[tone] = {
+      subtle: toHex([`${tone}-subtle`], base.subtle, background),
+      soft: toHex([`${tone}-soft`], base.soft, background),
+      fill: toHex([`${tone}-muted`, tone], base.fill, background),
+      fillForeground: toHex([`${tone}-foreground`], base.fillForeground),
+      text: toHex(
+        // The intense step is the one dark enough to read on white; on a dark
+        // page the strong step is the one light enough.
+        mode === "dark"
+          ? [`${tone}-strong`, `${tone}-emphasis`]
+          : [`${tone}-intense`, `${tone}-emphasis`],
+        base.text,
+      ),
+    };
+  }
+
+  const radius = read("radius") || read("border-radius");
   const fontSans = vars.get("font-sans");
 
   return {
@@ -182,23 +260,35 @@ export function parseCssTheme(
       ["primary-foreground", "brand-foreground"],
       fallback.primaryForeground,
     ),
-    background: toHex(
-      ["background", "bg", "background-subtle"],
-      fallback.background,
-    ),
+    background,
+    ...(canvas ? { canvas } : {}),
+    frame: find(["background-soft"], canvas ?? background),
+    surfaceSubtle: find(["background-subtle"], background),
+    surfaceStrong: find(["background-strong"], background),
+    borderMuted: find(["border-muted"], background),
+    bodyForeground: find(["foreground"], background),
+    primarySubtle: find(["primary-subtle"], background),
+    primarySoft: find(["primary-soft"], background),
+    tones,
     surface: toHex(
       ["card", "surface", "background-muted", "background-subtle", "popover"],
       fallback.surface,
+      background,
     ),
     surfaceBorder: toHex(
       ["border", "card-border", "border-strong"],
       fallback.surfaceBorder,
+      background,
     ),
     foreground: toHex(
       ["foreground-intense", "foreground", "foreground-strong", "text"],
       fallback.foreground,
     ),
-    muted: toHex(["background-muted", "muted", "secondary"], fallback.muted),
+    muted: toHex(
+      ["background-muted", "muted", "secondary"],
+      fallback.muted,
+      background,
+    ),
     mutedForeground: toHex(
       [
         "foreground-muted",
